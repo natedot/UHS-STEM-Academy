@@ -27,6 +27,11 @@ const FILTERS = [
     { key: 'category', label: 'Source', options: [['', 'All'], ...Object.entries(IDEA_CATEGORIES)] }
 ];
 
+// Hide the "Not set yet" chip when every idea already has that field filled in
+FILTERS.forEach(f => {
+    if (IDEAS.every(idea => idea[f.key])) f.options = f.options.filter(([value]) => value !== 'unset');
+});
+
 const active = { subject: '', grade: '', time: '', category: '' };
 const searchBox = document.getElementById('ideaSearch');
 
