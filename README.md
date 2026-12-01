@@ -152,6 +152,10 @@ uhsstem/
 ├── leaders.html        Leaders Hub page: password screen + Materials and Feedback forms
 ├── leaders.js          The Leaders Hub's code: school list, form behaviour, sending to the Apps Script
 ├── leaders.css         The Leaders Hub's styles (only loaded on leaders.html)
+├── ideas.html          Experiment Ideas page (linked from the top of the Leaders Hub)
+├── ideas-data.js       ⭐ The list of experiment ideas, ice breakers, slide templates and "avoid" list (edit this)
+├── ideas.js            The Experiment Ideas page's filters and search
+├── ideas.css           The Experiment Ideas page's styles
 ├── contact.html        Contact page: dropdowns for STEM Advisors, Student Leaders, School Point People
 ├── branches.html       "Branches" page (linked from the bottom of the Contact page)
 ├── about-us.html       About Us page: currently empty and NOT linked in the menu (hidden on purpose)
@@ -383,7 +387,27 @@ embed URL, and in `index.html` replace the URL inside **both** `data-src="…"` 
 The calendars are made dark by a colour-inverting trick in `style.css` (`.dark-calendar`), which is why event colours look a bit different.
 On phones only the second calendar (the event list) is shown, because a month grid is too cramped to read on a small screen.
 
-### 6.8 Other small edits
+### 6.8 Add or edit experiment ideas
+
+The **Experiment Ideas** page (`ideas.html`, linked from the top of the Leaders Hub) lets leaders filter ideas by
+subject, grade and time, search them, and open their Canvas page or doc. Every idea lives in **`ideas-data.js`**:
+
+```js
+{ name: 'Balloon Rockets', subject: 'physics', grade: 'K-2', time: '20', category: 'tried',
+  desc: 'Balloons zip along a string like rockets.', materials: 'Balloons, string, straws, tape',
+  where: 'Lockers', link: 'https://…canvas or doc link…', notes: '' },
+```
+
+- **To add an idea:** copy any `{ … },` block inside `IDEAS`, paste it, and change the values. The allowed values
+  for `subject`, `grade`, `time` and `category` are listed at the top of the file. Use `''` for anything unknown;
+  the page shows it as "Not set yet".
+- **After leading an idea, fill in its `time` and `grade`.** Most ideas from Canvas didn't have them, and the
+  time/grade filters only become useful once they're filled in.
+- Ice breakers and slide templates go in `ICE_BREAKERS` / `SLIDE_TEMPLATES` at the bottom (`{ name, desc, link }`);
+  the "Experiments to Avoid" list is `AVOID`.
+- Then bump `ideas-data.js?v=` in `ideas.html` so everyone sees the update.
+
+### 6.9 Other small edits
 
 | Change | Where |
 |---|---|

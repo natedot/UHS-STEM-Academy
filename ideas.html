@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHS STEM Academy | Experiment Ideas</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css?v=2.4">
+    <script src="script.js?v=2.5" defer></script>
+    <link rel="stylesheet" href="ideas.css?v=1.0">
+    <script src="ideas-data.js?v=1.0" defer></script>
+    <script src="ideas.js?v=1.0" defer></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="index.html"><img src="images/logo.webp" alt="UHS STEM Academy Logo" width="160" height="160"></a>
+        </div>
+
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+
+        <nav>
+            <ul id="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="leaders.html" aria-current="page">Leaders Hub</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <a class="back-link" href="leaders.html">&larr; Leaders Hub</a>
+        <h1>Experiment Ideas</h1>
+        <p class="intro">Plan your next session: filter by subject, grade and time, then open the instructions. Ideas come from the UHS STEM Canvas course; when you lead one, help fill in its time and grade.</p>
+
+        <div class="idea-tools">
+            <input type="search" id="ideaSearch" placeholder="Search ideas or materials (e.g. balloons, magnets)" aria-label="Search ideas">
+            <div id="ideaFilters"></div>
+        </div>
+
+        <p class="idea-count" id="ideaCount" aria-live="polite"></p>
+        <div class="idea-grid" id="ideaList"></div>
+        <div class="idea-empty" id="ideaEmpty" hidden>
+            <p>No ideas match those filters.</p>
+            <button type="button" class="chip" id="clearFilters">Clear all filters</button>
+        </div>
+
+        <section class="page-section">
+            <h2>Ice Breakers</h2>
+            <div id="iceBreakers" class="extra-list"></div>
+        </section>
+
+        <section class="page-section">
+            <h2>Slide Templates</h2>
+            <div id="slideTemplates" class="extra-list"></div>
+        </section>
+
+        <section class="page-section">
+            <h2>Experiments to Avoid</h2>
+            <p>From the 2025 ideas doc. These have caused problems before:</p>
+            <ul class="avoid-list" id="avoidList"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Union High School STEM Academy</p>
+        <p><a class="social-link" href="https://www.instagram.com/uhsstem?utm_source=qr" target="_blank" rel="noopener noreferrer">Follow us on Instagram @uhsstem</a></p>
+    </footer>
+
+</body>
+</html>

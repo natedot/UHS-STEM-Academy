@@ -1,0 +1,71 @@
+/* ========================================================
+   EXPERIMENT IDEAS PAGE (only loaded on ideas.html)
+   ======================================================== */
+
+/* Subject colours (used for chips, tags and the card's left border) */
+.subject-chemistry { --subject: #4fc3f7; }
+.subject-physics { --subject: #ffb74d; }
+.subject-biology { --subject: #81c784; }
+.subject-engineering { --subject: #ba68c8; }
+.subject-other { --subject: #c0c0c0; }
+
+.back-link { display: inline-block; padding: 10px 0; margin: -10px 0 10px; color: var(--silver); text-decoration: none; font-weight: 600; }
+.back-link:hover { color: var(--white); }
+
+/* Search + filters */
+.idea-tools { background-color: var(--dark-bg); border: 1px solid #333; border-radius: 8px; padding: 16px; margin-bottom: 15px; }
+#ideaSearch {
+  width: 100%; padding: 12px 14px; margin-bottom: 12px;
+  background-color: var(--darker-bg); color: var(--white); border: 1px solid #333; border-radius: 6px;
+  font-size: 16px; font-family: inherit;
+}
+#ideaSearch:focus { outline: none; border-color: var(--primary-red); }
+.filter-row { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.filter-label { flex: 0 0 64px; color: var(--silver); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 36px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  background-color: var(--darker-bg); color: var(--text-light); border: 1px solid #444;
+  font-size: 0.9rem; font-weight: 600; font-family: inherit; white-space: nowrap;
+}
+.chip[class*="subject-"]::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background-color: var(--subject); margin-right: 7px; }
+.chip[aria-pressed="true"] { background-color: var(--primary-red); border-color: var(--primary-red); color: var(--white); }
+@media (hover: hover) { .chip:hover { border-color: var(--silver); } }
+
+.idea-count { color: var(--silver); font-size: 0.95rem; margin-bottom: 12px; }
+
+/* Idea cards */
+.idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; align-items: start; }
+.idea-card { display: flex; flex-direction: column; gap: 10px; background-color: var(--card-bg); border-left: 4px solid var(--subject); border-radius: 6px; padding: 16px 18px; }
+.idea-card h3 { font-size: 1.15rem; line-height: 1.3; }
+.idea-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background-color: #2a2a2a; color: var(--text-light); }
+.tag-subject { background-color: var(--subject); color: #111; }
+.tag-unset { background-color: transparent; border: 1px dashed #555; color: #999; }
+.idea-desc { font-size: 0.95rem; line-height: 1.5; }
+.idea-missing { color: #888; font-style: italic; }
+.idea-details { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 0.88rem; line-height: 1.45; }
+.idea-details dt { color: var(--silver); font-weight: 700; }
+.idea-details dd { color: #ddd; overflow-wrap: anywhere; }
+.idea-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; border-top: 1px solid #2a2a2a; }
+.idea-source { color: #888; font-size: 0.82rem; }
+.idea-link { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--primary-red); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.idea-link:hover { text-decoration: underline; }
+
+.idea-empty { text-align: center; padding: 30px 0; color: var(--silver); }
+.idea-empty .chip { margin-top: 10px; }
+
+/* Ice breakers / slide templates / avoid */
+.extra-list ul, .avoid-list { margin-top: 10px; padding-left: 20px; }
+.extra-list li, .avoid-list li { margin-bottom: 6px; }
+.extra-list a { color: var(--primary-red); }
+
+/* Phones: each filter row scrolls sideways instead of wrapping onto many lines */
+@media (max-width: 600px) {
+  .idea-tools { margin: 0 -5vw 15px; border-radius: 0; border-left: none; border-right: none; padding: 14px 5vw; }
+  .filter-row { flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 0; }
+  .filter-label { flex: none; }
+  .filter-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -5vw; padding: 2px 5vw 6px; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .chip { min-height: 40px; }
+}

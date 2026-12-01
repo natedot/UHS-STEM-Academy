@@ -204,3 +204,15 @@
 .name-dialog .dialog-error:empty { display: none; }
 .name-dialog .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
 .name-dialog .dialog-actions .hbtn { flex: 1; margin: 0; }
+
+/* Link to the Experiment Ideas page (top of the Leaders Hub) */
+.ideas-banner {
+  display: flex; align-items: center; gap: 16px; max-width: 1000px; margin: 0 auto 25px; padding: 16px 20px;
+  background-color: var(--card-bg); border: 1px solid #333; border-left: 4px solid var(--primary-red); border-radius: 8px;
+  color: var(--text-light); text-decoration: none; line-height: 1.4; transition: background-color 0.2s ease;
+}
+.ideas-banner b { color: var(--white); font-size: 1.1rem; }
+.ideas-banner-icon { font-size: 1.8rem; }
+.ideas-banner-arrow { margin-left: auto; color: var(--primary-red); font-size: 1.5rem; font-weight: 700; }
+@media (hover: hover) { .ideas-banner:hover { background-color: #222; } }
+@media (max-width: 768px) { .ideas-banner { margin: 0 -5vw 20px; border-radius: 0; border-left-width: 4px; border-right: none; } }
