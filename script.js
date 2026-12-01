@@ -17,6 +17,99 @@ if (hamburger && navMenu) {
     });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Light / Dark / Auto theme. The tiny script in each page's <head> applies the saved choice before
+// the page is drawn (so there's no flash); this adds the switch to the footer and keeps it in sync.
+// "Auto" follows the device's setting and changes live if the device switches (e.g. at sunset).
+// ---------------------------------------------------------------------------------------------
+const THEME_KEY = 'uhs-theme';
+const deviceLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+function savedThemeSetting() {
+    try {
+        const t = localStorage.getItem(THEME_KEY);
+        return t === 'light' || t === 'dark' ? t : 'auto';
+    } catch (err) {
+        return 'auto';
+    }
+}
+
+let themeSetting = savedThemeSetting();
+const themeButtons = [];
+
+function applyTheme() {
+    const theme = themeSetting === 'auto' ? (deviceLight && deviceLight.matches ? 'light' : 'dark') : themeSetting;
+    const root = document.documentElement;
+    if (root.dataset.theme !== theme) {
+        root.classList.add('theme-switching'); // recolour instantly, without half the page fading
+        root.dataset.theme = theme;
+        requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+    }
+    // Colour of the browser's address bar on phones
+    let bar = document.querySelector('meta[name="theme-color"]');
+    if (!bar) {
+        bar = document.createElement('meta');
+        bar.name = 'theme-color';
+        document.head.appendChild(bar);
+    }
+    bar.content = theme === 'light' ? '#ffffff' : '#000000';
+    themeButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === themeSetting));
+}
+
+function setThemeSetting(setting) {
+    themeSetting = setting;
+    try {
+        if (setting === 'auto') localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, setting);
+    } catch (err) { /* private browsing: still switches for this page */ }
+    applyTheme();
+}
+
+const footer = document.querySelector('footer');
+if (footer) {
+    const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    const options = [
+        ['light', 'Light', icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>')],
+        ['dark', 'Dark', icon('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')],
+        ['auto', 'Auto (match device)', icon('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>')]
+    ];
+    const group = document.createElement('div');
+    group.className = 'theme-switch';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Colour theme');
+    options.forEach(([value, label, svg]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.theme = value;
+        b.title = label;
+        b.setAttribute('aria-label', label + ' theme');
+        b.innerHTML = svg;
+        b.addEventListener('click', () => setThemeSetting(value));
+        themeButtons.push(b);
+        group.appendChild(b);
+    });
+    footer.appendChild(group);
+}
+
+// Follow the device when on Auto
+if (deviceLight) {
+    const onDeviceChange = () => { if (themeSetting === 'auto') applyTheme(); };
+    if (deviceLight.addEventListener) deviceLight.addEventListener('change', onDeviceChange);
+    else if (deviceLight.addListener) deviceLight.addListener(onDeviceChange); // older Safari
+}
+
+// Changing the theme in one tab updates the site's other open tabs
+window.addEventListener('storage', e => {
+    if (e.key === THEME_KEY || e.key === null) { themeSetting = savedThemeSetting(); applyTheme(); }
+});
+
+// Pages restored from the back/forward cache keep their old theme, so re-check
+window.addEventListener('pageshow', e => {
+    if (e.persisted) { themeSetting = savedThemeSetting(); applyTheme(); }
+});
+
+applyTheme();
+
 // Home page: photo slideshow that slides to the next photo every few seconds
 const slideshow = document.getElementById('slideshow');
 const slides = slideshow ? slideshow.querySelectorAll('.slides img') : [];

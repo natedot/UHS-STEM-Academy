@@ -4,14 +4,13 @@
    ======================================================== */
 
 .hub {
-  --border-dark: #333333;
-  --error: #ff4d4d;
+  --border-dark: var(--border);
   max-width: 1000px;
   margin: 0 auto;
   padding: 30px;
   background: var(--dark-bg);
   border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  box-shadow: 0 4px 15px var(--shadow);
   line-height: normal;
 }
 
@@ -29,7 +28,7 @@
   width: 100%;
   padding: 10px;
   background-color: var(--darker-bg);
-  color: var(--white);
+  color: var(--text-strong);
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   font-size: 14px;
@@ -37,7 +36,6 @@
 }
 .hub select:focus, .hub input:focus, .hub textarea:focus { outline: none; border-color: var(--primary-red); }
 .hub textarea { min-height: 90px; resize: vertical; line-height: 1.4; }
-.hub input[type="date"] { color-scheme: dark; }
 
 /* Tabs: Materials Request / Feedback & Attendance */
 .hub .tabs { display: flex; gap: 10px; margin-bottom: 25px; }
@@ -53,20 +51,20 @@
   cursor: pointer;
   transition: all 0.2s ease;
 }
-.hub .tab:hover { color: var(--white); border-color: #555; }
+.hub .tab:hover { color: var(--text-strong); border-color: var(--border-strong); }
 .hub .tab[aria-selected="true"] { background: var(--primary-red); border-color: var(--primary-red); color: var(--white); }
 
 /* Attendance name rows */
 .hub .name-row { display: flex; gap: 10px; margin-bottom: 10px; }
 .hub .name-row input { flex: 1; }
-.hub .hint { font-weight: normal; color: #888; font-size: 13px; }
+.hub .hint { font-weight: normal; color: var(--text-faint); font-size: 13px; }
 
 /* Photo previews on the feedback form */
 .hub .photo-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
 .hub .photo-previews:not(:empty) { margin-bottom: 8px; }
 .hub .photo-thumb { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-dark); }
 .hub .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hub .photo-thumb .hbtn-remove { position: absolute; top: 4px; right: 4px; min-width: 0; padding: 2px 8px; background-color: rgba(0,0,0,0.75); font-size: 12px; }
+.hub .photo-thumb .hbtn-remove { position: absolute; top: 4px; right: 4px; min-width: 0; padding: 2px 8px; background-color: rgba(0,0,0,0.75); color: #ff6b6b; border-color: #ff6b6b; font-size: 12px; }
 
 /* Experiment cards */
 .hub .experiment-card {
@@ -97,13 +95,13 @@
 }
 
 .hbtn-add {
-  background-color: #222222;
+  background-color: var(--subtle-bg);
   color: var(--silver);
   border: 1px solid var(--border-dark);
   width: 100%;
   margin-top: 5px;
 }
-.hbtn-add:hover { background-color: #333333; color: var(--white); }
+.hbtn-add:hover { background-color: var(--hover-bg); color: var(--text-strong); }
 
 .hbtn-add-exp {
   background-color: transparent;
@@ -135,7 +133,7 @@
   text-transform: uppercase;
   letter-spacing: 1px;
 }
-@media (hover: hover) { .hbtn-submit:hover { background-color: #a80d35; transform: translateY(-2px); } }
+@media (hover: hover) { .hbtn-submit:hover { background-color: var(--red-hover); transform: translateY(-2px); } }
 .hbtn-submit:disabled { opacity: 0.6; cursor: default; transform: none; }
 
 .hub .status {
@@ -146,18 +144,18 @@
   text-align: center;
 }
 .hub .status:empty { display: none; }
-.hub .status.ok { background-color: rgba(21, 87, 36, 0.2); color: #75b798; }
-.hub .status.err { background-color: rgba(114, 28, 36, 0.2); color: #ea868f; }
+.hub .status.ok { background-color: var(--ok-bg); color: var(--ok-text); }
+.hub .status.err { background-color: var(--err-bg); color: var(--err-text); }
 
 .hub .summary {
   margin-top: 15px;
   padding: 15px 20px;
   border: 1px solid var(--border-dark);
-  border-left: 3px solid #75b798;
+  border-left: 3px solid var(--ok-text);
   border-radius: 4px;
   font-size: 14px;
 }
-.hub .summary h3 { margin: 0 0 10px; font-size: 15px; color: var(--white); }
+.hub .summary h3 { margin: 0 0 10px; font-size: 15px; color: var(--text-strong); }
 .hub .summary ul { margin: 0 0 10px; padding-left: 20px; }
 .hub .summary ul ul { margin: 2px 0 0; color: var(--silver); }
 .hub .summary li { white-space: pre-line; }
@@ -176,7 +174,7 @@
   .hub .experiment-card { padding: 12px 10px; }
   .hub .material-row {
     flex-direction: column;
-    background-color: #1a1a1a;
+    background-color: var(--card-bg);
     padding: 8px;
     border-radius: 6px;
     border: 1px solid var(--border-dark);
@@ -198,9 +196,9 @@
   border-top: 4px solid var(--primary-red);
   border-radius: 8px;
 }
-.name-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.name-dialog::backdrop { background: var(--backdrop); }
 .name-dialog h2 { font-size: 1.3rem; margin-bottom: 15px; }
-.name-dialog .dialog-error { color: #ea868f; font-size: 14px; font-weight: bold; margin-top: 8px; }
+.name-dialog .dialog-error { color: var(--err-text); font-size: 14px; font-weight: bold; margin-top: 8px; }
 .name-dialog .dialog-error:empty { display: none; }
 .name-dialog .dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
 .name-dialog .dialog-actions .hbtn { flex: 1; margin: 0; }
@@ -208,11 +206,11 @@
 /* Link to the Experiment Ideas page (top of the Leaders Hub) */
 .ideas-banner {
   display: flex; align-items: center; gap: 16px; max-width: 1000px; margin: 0 auto 25px; padding: 16px 20px;
-  background-color: var(--card-bg); border: 1px solid #333; border-left: 4px solid var(--primary-red); border-radius: 8px;
+  background-color: var(--card-bg); border: 1px solid var(--border); border-left: 4px solid var(--primary-red); border-radius: 8px; box-shadow: var(--card-shadow);
   color: var(--text-light); text-decoration: none; line-height: 1.4; transition: background-color 0.2s ease;
 }
-.ideas-banner b { color: var(--white); font-size: 1.1rem; }
+.ideas-banner b { color: var(--text-strong); font-size: 1.1rem; }
 .ideas-banner-icon { font-size: 1.8rem; }
 .ideas-banner-arrow { margin-left: auto; color: var(--primary-red); font-size: 1.5rem; font-weight: 700; }
-@media (hover: hover) { .ideas-banner:hover { background-color: #222; } }
+@media (hover: hover) { .ideas-banner:hover { background-color: var(--hover-bg); } }
 @media (max-width: 768px) { .ideas-banner { margin: 0 -5vw 20px; border-radius: 0; border-left-width: 4px; border-right: none; } }

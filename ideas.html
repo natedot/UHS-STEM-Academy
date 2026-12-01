@@ -7,9 +7,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css?v=2.4">
-    <script src="script.js?v=2.5" defer></script>
-    <link rel="stylesheet" href="ideas.css?v=1.1">
+    <!-- Light / dark theme: runs before the page is drawn so it never flashes the wrong colours (see script.js) -->
+    <script>(function(){var t;try{t=localStorage.getItem('uhs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="style.css?v=2.8">
+    <script src="script.js?v=2.9" defer></script>
+    <link rel="stylesheet" href="ideas.css?v=1.2">
     <script src="ideas-data.js?v=1.1" defer></script>
     <script src="ideas.js?v=1.2" defer></script>
 </head>

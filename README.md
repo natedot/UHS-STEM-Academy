@@ -384,7 +384,7 @@ To show a **different** calendar: in Google Calendar → the calendar's **Settin
 embed URL, and in `index.html` replace the URL inside **both** `data-src="…"` attributes in the
 `#calendar-section`. Keep `data-src`; the page loads the calendars only when someone scrolls to them.
 
-The calendars are made dark by a colour-inverting trick in `style.css` (`.dark-calendar`), which is why event colours look a bit different.
+In dark mode the calendars are made dark by a colour-inverting trick in `style.css` (`--calendar-filter` on `.dark-calendar`), which is why event colours look a bit different there. In light mode they show normally.
 On phones only the second calendar (the event list) is shown, because a month grid is too cramped to read on a small screen.
 
 ### 6.8 Add or edit experiment ideas
@@ -594,8 +594,14 @@ updated. (Chrome may ask you to type `allow pasting` first.) This writes nothing
 
 ## 10. Design, speed and code conventions
 
-**Look and feel:** dark theme, UHS red `#D31145`. Colours are CSS variables at the top of `style.css`
-(`--primary-red`, `--dark-bg`, `--darker-bg`, `--silver`, …). Use them instead of typing colours.
+**Look and feel:** dark and light themes, UHS red `#D31145`. Colours are CSS variables at the top of `style.css`
+(`--primary-red`, `--dark-bg`, `--darker-bg`, `--card-bg`, `--border`, `--text-strong`, `--silver`, …). Use them instead of typing colours,
+or the new thing will look wrong in one of the themes. The dark values are in `:root`, the light ones in `:root[data-theme="light"]`.
+
+**Light / Dark / Auto switch:** the three small buttons under the Instagram link in every footer (built by `script.js`).
+The choice is saved in the browser (`uhs-theme` in localStorage); Auto (the default) follows the device setting.
+Every page also has a one-line `<script>` in its `<head>` that applies the saved theme before the page is drawn, so it never
+flashes the wrong colours. **A new page must copy that `<script>` line and the `theme-color` meta tag from an existing page.**
 
 **Speed (important for school Chromebooks):** the site was tuned to load fast. Please keep it that way:
 - **Resize every image before uploading** (sizes above). A single phone photo can be 3–5 MB, heavier than the whole site.
