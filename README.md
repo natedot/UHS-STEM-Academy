@@ -390,12 +390,14 @@ On phones only the second calendar (the event list) is shown, because a month gr
 ### 6.8 Add or edit experiment ideas
 
 The **Experiment Ideas** page (`ideas.html`, linked from the top of the Leaders Hub) lets leaders filter ideas by
-subject, grade and time, search them, and open their Canvas page or doc. Every idea lives in **`ideas-data.js`**:
+subject, grade and time, search them, and open their videos, instructions and product links. Every idea lives in **`ideas-data.js`**:
 
 ```js
 { name: 'Balloon Rockets', subject: 'physics', grade: 'K-2', time: '20', category: 'tried',
   desc: 'Balloons zip along a string like rockets.', materials: 'Balloons, string, straws, tape',
-  where: 'Lockers', link: 'https://…canvas or doc link…', notes: '' },
+  where: 'Lockers', notes: '',
+  links: [{ type: 'instructions', url: 'https://sciencebob.com/make-a-balloon-rocket/' },
+          { type: 'product', url: 'https://www.amazon.com/dp/B08M39RSQ5', label: 'Balloons' }] },
 ```
 
 - **To add an idea:** copy any `{ … },` block inside `IDEAS`, paste it, and change the values. The allowed values
@@ -403,6 +405,8 @@ subject, grade and time, search them, and open their Canvas page or doc. Every i
   the page shows it as "Not set yet".
 - **After leading an idea, fill in its `time` and `grade`.** Most ideas from Canvas didn't have them, and the
   time/grade filters only become useful once they're filled in.
+- Link `type`s: `video`, `instructions`, `pdf`, `product`, `doc`, `picture`, `canvas` (shown as a plainer
+  "Canvas page" button, used when there's no outside link). Add `label: '…'` to change a button's text.
 - Ice breakers and slide templates go in `ICE_BREAKERS` / `SLIDE_TEMPLATES` at the bottom (`{ name, desc, link }`);
   the "Experiments to Avoid" list is `AVOID`.
 - Then bump `ideas-data.js?v=` in `ideas.html` so everyone sees the update.

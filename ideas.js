@@ -8,6 +8,17 @@ const SUBJECTS = {
     other: 'Other'
 };
 
+// Button text for each kind of link
+const LINK_TYPES = {
+    video: ['▶', 'Video'],
+    instructions: ['📄', 'Instructions'],
+    pdf: ['📄', 'PDF'],
+    product: ['🛒', 'Product'],
+    doc: ['📝', 'Doc'],
+    picture: ['🖼', 'Picture'],
+    canvas: ['', 'Canvas page']
+};
+
 // Each filter row: which idea field it checks, and its chips (value '' = "All")
 const FILTERS = [
     { key: 'subject', label: 'Subject', options: [['', 'All'], ...Object.entries(SUBJECTS)] },
@@ -62,14 +73,16 @@ function card(idea) {
     if (details.children.length) body.push(details);
 
     const footer = el('div', 'idea-footer');
-    footer.append(el('span', 'idea-source', IDEA_CATEGORIES[idea.category]));
-    if (idea.link) {
-        const link = el('a', 'idea-link', idea.link.includes('instructure.com') ? 'Open in Canvas ↗' : 'Open doc ↗');
-        link.href = idea.link;
+    const linkBox = el('div', 'idea-links');
+    (idea.links || []).forEach(({ type, url, label }) => {
+        const [icon, name] = LINK_TYPES[type] || ['', 'Link'];
+        const link = el('a', 'idea-link' + (type === 'canvas' ? ' idea-link-quiet' : ''), `${icon} ${label || name} ↗`.trim());
+        link.href = url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        footer.append(link);
-    }
+        linkBox.append(link);
+    });
+    footer.append(linkBox, el('span', 'idea-source', IDEA_CATEGORIES[idea.category]));
     body.push(footer);
 
     article.append(...body);
