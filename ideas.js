@@ -32,6 +32,18 @@ FILTERS.forEach(f => {
     if (IDEAS.every(idea => idea[f.key])) f.options = f.options.filter(([value]) => value !== 'unset');
 });
 
+// '2026-11-18' -> 'Nov 18, 2026'; '2026-11' -> 'Nov 2026'
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function formatDate(date) {
+    const [y, m, d] = date.split('-');
+    return d ? `${MONTHS[m - 1]} ${Number(d)}, ${y}` : `${MONTHS[m - 1]} ${y}`;
+}
+function doneText(idea) {
+    return (idea.done || [])
+        .slice().sort((a, b) => a.date.localeCompare(b.date))
+        .map(({ date, school }) => `${school} (${formatDate(date)})`).join(', ');
+}
+
 const active = { subject: '', grade: '', time: '', category: '' };
 const searchBox = document.getElementById('ideaSearch');
 
@@ -47,7 +59,7 @@ function matches(idea) {
     }
     const q = searchBox.value.trim().toLowerCase();
     if (!q) return true;
-    return [idea.name, idea.desc, idea.materials, idea.notes, idea.where].join(' ').toLowerCase().includes(q);
+    return [idea.name, idea.desc, idea.materials, idea.notes, idea.where, doneText(idea)].join(' ').toLowerCase().includes(q);
 }
 
 function el(tag, className, text) {
@@ -71,7 +83,7 @@ function card(idea) {
     body.push(el('p', 'idea-desc' + (idea.desc ? '' : ' idea-missing'), idea.desc || 'No description yet; check the link.'));
 
     const details = el('dl', 'idea-details');
-    [['Materials', idea.materials], ['Where', idea.where], ['Notes', idea.notes]].forEach(([label, value]) => {
+    [['Materials', idea.materials], ['Where', idea.where], ['Done at', doneText(idea)], ['Notes', idea.notes]].forEach(([label, value]) => {
         if (!value) return;
         details.append(el('dt', '', label), el('dd', '', value));
     });
