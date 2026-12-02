@@ -7,13 +7,15 @@ Everything the Leaders Hub collects ends up in the **inventory Google Sheet**.
 This README is the handbook for future leaders. You don't need to be a programmer to do most of what's in here:
 changing names, photos, times and schools is mostly copy, paste and edit. Read **[The big picture](#1-the-big-picture)**
 first, then jump to **[Common tasks](#6-common-tasks-step-by-step)** for step-by-step recipes.
-For the job you'll do every month, see **[The monthly routine](#the-monthly-routine)**.
+For the job you'll do every month, see **[The monthly routine](#the-monthly-routine)**, and for keeping everything
+running from year to year, **[Keeping the website working](#keeping-the-website-working)**.
 
 ---
 
 ## Contents
 
 - ⭐ [The monthly routine](#the-monthly-routine): what to do with the sheet each month
+- ⭐ [Keeping the website working](#keeping-the-website-working): what updates itself, what you do each month and each year, and what never to do
 1. [The big picture](#1-the-big-picture)
 2. [Accounts and access you need](#2-accounts-and-access-you-need)
 3. [What every file does](#3-what-every-file-does)
@@ -79,14 +81,74 @@ planning meeting, collect **materials** at the planning meeting, collect **feedb
 
 ### Once everything is in: Archive & Purge
 
-- [ ] When **every school has its materials and feedback in**, run **🛠️ Leaders Hub Admin → Archive & Purge Session Data**
-      and name it after this session (e.g. `11/20/2026` or `November Session`). Full details: [section 8](#8-the-inventory-google-sheet-and-archive--purge).
+- [ ] When **every school has its materials and feedback in**, run **🛠️ Leaders Hub Admin → Archive & Purge Session Data**.
+      Leave the name **blank** to use the current month (e.g. `December 2026`), or type the month the sessions
+      happened in. Use a month or a date, not something like "Fall Session 1", so the website can sort it.
+      Full details: [section 8](#8-the-inventory-google-sheet-and-archive--purge).
 - [ ] Check the **Archive** tab: the new session should be there with every school, its experiments, feedback and photo links.
+- [ ] Open **www.uhsstem.org/archive.html**: the new month should be at the top. Experiment cards on the
+      Experiment Ideas page get their "Done at" dates from the same data. See [6.8](#68-add-or-edit-experiment-ideas)
+      if an experiment shows up as its own new card when it should count as an existing idea.
 - [ ] Check the school tabs (row 6 down) and the Feedback tab are empty again. **The sheet is now ready for next month's planning meeting.**
 
 > **Don't archive early.** Archive & Purge clears the school tabs and Feedback tab. Anything submitted *after* you run
 > it goes into next month's batch, so only run it once everyone's feedback is in. Photos are never deleted; they stay in
 > the Leaders Hub Photos folder in Drive.
+
+---
+
+## Keeping the website working
+
+The short version of everything below. If you only read one section, read this one.
+
+### What updates itself (don't touch)
+
+- **Session Archive page and the "Done at" dates on Experiment Ideas:** read live from the sheet's **Archive** tab.
+  Running Archive & Purge each month is all it takes.
+- **Leaders Hub submissions, Submission Log, Visit Log:** written by the sheet's script automatically.
+- **The website itself:** any change committed to `main` on GitHub is live within a few minutes ([section 4](#4-how-the-website-gets-published)).
+
+### Every month
+
+- [ ] Follow **[The monthly routine](#the-monthly-routine)**, ending with **Archive & Purge**. Then check that
+      the new month appears at the top of **www.uhsstem.org/archive.html**.
+- [ ] Optional: write up any experiment that appeared as a new "Added automatically from the session archive" card
+      on the Experiment Ideas page. Give it a description, grade and time in `ideas-data.js` ([6.8](#68-add-or-edit-experiment-ideas)).
+
+### Every school year (in the fall)
+
+- [ ] **Keep using the same inventory sheet.** Rename it if you like (e.g. drop the year); that's safe.
+      **Never make a copy for the new year**: a copy gets a new script with a new web address, and the website would
+      keep talking to the old sheet. Archive & Purge already clears it out every month.
+- [ ] Change the leader password ([6.4](#64-change-the-leader-password)) and tell the new leaders.
+- [ ] Update schools: add or remove school tabs and update the website's school list ([6.3](#63-add-or-remove-a-school-everywhere)).
+- [ ] Update the Contact page and School Point People ([6.1](#61-add-change-or-remove-a-person-on-the-contact-page), [6.2](#62-update-school-point-people)).
+- [ ] Update the footer year on every page ([6.9](#69-other-small-edits)).
+- [ ] Give the new leaders access: GitHub repository, the sheet (edit), the calendar, Instagram ([section 2](#2-accounts-and-access-you-need)).
+- [ ] Run the **Quick health check** ([section 9](#quick-health-check)) and open the Leaders Hub, Experiment Ideas and
+      Session Archive pages to make sure they load.
+
+### Before the domain expires
+
+- [ ] **www.uhsstem.org** must be renewed **before Sept 2, 2028** on Porkbun (Mr. Kelcey Burris's account). If it
+      lapses, the whole site goes down ([section 2](#2-accounts-and-access-you-need)).
+
+### When a lead leaves
+
+- [ ] Work through the **[Handoff checklist](#13-handoff-checklist)**. Most important: the GitHub repository,
+      the sheet and the script's deployment must belong to an account the club keeps, not a student's personal one.
+
+### Never do these
+
+| Don't | Why |
+|---|---|
+| Copy the inventory sheet for a new year | The copy's script has a new web address; the Leaders Hub, Session Archive and Done-at dates would stop updating. |
+| Click **Deploy → New deployment** in Apps Script | Same problem: new web address. Always use **Manage deployments → ✏️ → New version** ([section 9](#deploying-a-change-very-important)). |
+| Rename the **Archive**, **Feedback**, **Submission Log**, **Visit Log** or **ORDER** tabs | The script finds them by name. |
+| Rename a school tab without updating `leaders.js` | Requests would go to a new, oddly named tab ([6.3](#63-add-or-remove-a-school-everywhere)). |
+| Type a session name like "Fall Session 1" in Archive & Purge | Use a month (`December 2026`) or a date, so the Session Archive can sort it. Leaving it blank does this for you. |
+| Archive before every school's feedback is in | Anything submitted afterwards lands in next month's batch. |
+| Paste changed `Code.gs` into Apps Script without deploying a **New version** | The website keeps using the old copy until you do. |
 
 ---
 
@@ -209,7 +271,7 @@ Every page loads the shared files like this:
 The `?v=` number doesn't do anything by itself, but **changing it forces every visitor's browser to download the new
 file** instead of using an old saved copy. So:
 
-- **When you edit `style.css` or `script.js`**: bump the number on **all five pages**
+- **When you edit `style.css` or `script.js`**: bump the number on **every `.html` page**
   (`index.html`, `leaders.html`, `contact.html`, `branches.html`, `about-us.html`), e.g. `v=2.2` → `v=2.3`.
 - **When you edit `leaders.css` or `leaders.js`**: bump the number in `leaders.html` only.
 - Editing an `.html` file needs no bump.
@@ -326,6 +388,8 @@ A school appears in several places. Update all of them:
    Each line is `['exact tab name', 'what leaders see']`. Then bump `leaders.js?v=` in `leaders.html`.
 3. **Contact page:** add or remove the school's point-people dropdown (6.2).
 4. **Home page:** add or remove the school in the *Dismissal Information and Session Times* boxes (6.6).
+5. **Session Archive name** (only if the tab name is short or odd, like `CV`): add it to `SCHOOL_NAMES` in
+   `archive-data.js`, e.g. `'CV': 'Columbia Valley'`, then bump `archive-data.js?v=` in `ideas.html` and `archive.html`.
 
 > ⚠️ `'Mill Plain k-2 '` has a space at the end because the sheet tab is named that way. If you ever rename the tab,
 > update the list to match, or requests will create a brand-new tab instead.
@@ -497,7 +561,7 @@ any Google sign-in** (`credentials: 'omit'` in `leaders.js`), so it works on eve
 | **Feedback** | Created automatically the first time feedback is submitted: *Timestamp · School · Session Date · Attendance · # Attended · What Went Well · What Didn't Go Well · How Can We Improve · Photos · Submitted By*. The **Photos** cell is a link such as **📷 4 photo(s)** that opens that session's photo folder. |
 | **Archive** | Created automatically by Archive & Purge. Past sessions, neatly grouped. |
 | **Submission Log** | Created automatically. One row for every materials request, feedback submission and **wrong password**: *Timestamp · Action · School · Submitted By · Details · IP Address · Device · Screen · Language · Time Zone · Device ID · Browser Info*. **Never cleared** by Archive & Purge; it's the permanent record. |
-| **Visit Log** | Created automatically. One row the first time someone opens each page of the website in a browser session (Home, Leaders Hub, Contact, Branches): *Timestamp · Page · IP Address · Came From · Device · Screen · Language · Time Zone · Device ID · Browser Info*. Also never cleared. Limited to 20 rows a minute and 1,000 a day so a bot can't flood it. Google Sheets holds about 10 million cells, so if it ever gets huge, delete old rows once a year. |
+| **Visit Log** | Created automatically. One row the first time someone opens each page of the website in a browser session (Home, Leaders Hub, Contact, Branches, Experiment Ideas, Session Archive, …): *Timestamp · Page · IP Address · Came From · Device · Screen · Language · Time Zone · Device ID · Browser Info*. Also never cleared. Limited to 20 rows a minute and 1,000 a day so a bot can't flood it. Google Sheets holds about 10 million cells, so if it ever gets huge, delete old rows once a year. |
 
 If someone requests materials for a school that has no tab yet, the script creates a basic tab for it.
 It's better to duplicate the template tab yourself first so it has the proper header rows.
@@ -530,13 +594,16 @@ the feedback is in:
 
 1. **🛠️ Leaders Hub Admin → Archive & Purge Session Data**.
 2. Confirm **Yes**.
-3. Type a session name or date (e.g. `10/24/2026` or `Fall Session 1`). Leave blank to use today's date.
+3. Type the session month or date (e.g. `December 2026` or `12/16/2026`). Leave blank to use the current month.
+   Avoid names like "Fall Session 1": the website's Session Archive sorts and labels sessions by month.
 4. The script:
    - copies every school's materials (rows 6+) and all `Feedback` rows into the **Archive** tab,
    - groups them as **📅 Session → 🏫 School → 🧪 Experiment (materials) / 📝 Feedback (attendance, answers and the photo link)**,
      with **+/-** buttons to expand and collapse,
    - **clears** rows 6+ and cell D1 on every school tab, and clears the Feedback tab (headers stay),
    - shows "Success!".
+5. The website's **Session Archive** (`archive.html`) and the **Done at** dates on Experiment Ideas show the new session
+   straight away. They only show experiments, materials, dates and attendance counts; names and written feedback stay in the sheet.
 
 > The menu only appears for people with **edit** access to the sheet. If it's missing, reload the sheet.
 > The first time someone runs it, Google asks them to authorize the script. Click through **Advanced → Go to …**
@@ -559,7 +626,7 @@ longer used and have been removed.)
 
 | Function | What it does |
 |---|---|
-| `doPost(e)` | Entry point for the website's Leaders Hub. Reads `{action, payload}` and calls one of the three below. |
+| `doPost(e)` | Entry point for the website's Leaders Hub. Reads `{action, payload}` and calls `verifyPassword`, `processForm`, `submitFeedback`, `logVisit` or `getArchive`. |
 | `verifyPassword(payload)` | Returns true/false. Compares with the `FORM_PASSWORD` Script Property; logs wrong guesses. |
 | `processForm(data)` | Materials request → rows in the school's tab (never above row 6). |
 | `submitFeedback(data)` | Feedback/attendance → saves photos (if any), then one row in the `Feedback` tab. |
@@ -568,6 +635,8 @@ longer used and have been removed.)
 | `logEvent_(…)` | Adds a row to the **Submission Log** tab. |
 | `logVisit(payload)` | Adds a row to the **Visit Log** tab when someone opens a page (rate-limited). |
 | `clean_(text)` / `fullName_(text)` | Make form text safe for the sheet (length limit, no formulas) / check a first + last name. |
+| `getArchive()` | Reads the **Archive** tab for the website's Session Archive and Experiment Ideas pages (experiments, materials, dates and attendance counts only). Cached for an hour. |
+| `onEdit(e)` | Clears that cache when someone edits the Archive tab by hand, so the website shows the change right away. |
 | `onOpen()` | Adds the **🛠️ Leaders Hub Admin** menu when the sheet opens. |
 | `archiveAndPurge()` | The archive routine described above. |
 | Helpers ending in `_` | Internal helpers: password check, writing rows, a lock so two submissions at the same moment don't overwrite each other. |
@@ -587,7 +656,7 @@ Settings must stay:
 
 > ❌ **Don't** click **New deployment**: that creates a **new web address**, and the website would keep talking to
 > the old one. If you ever must (for example after transferring ownership), copy the new `/exec` URL and paste it
-> into `SCRIPT_URL` in `script.js`, then bump `script.js?v=` on all five pages.
+> into `SCRIPT_URL` in `script.js`, then bump `script.js?v=` on every `.html` page.
 
 ### Quick health check
 
@@ -633,7 +702,7 @@ flashes the wrong colours. **A new page must copy that `<script>` line and the `
 - Shared styles → `style.css`; shared behaviour → `script.js`; Leaders Hub only → `leaders.css` / `leaders.js`.
 - Leaders Hub buttons use the class `hbtn` (not `btn`) because `btn` is the red link-button style used across the site.
 - Prefer CSS classes over `style="…"` attributes so a change in one place updates everywhere.
-- Every page has the same `<head>`, header/menu and footer. If you change one, change all five.
+- Every page has the same `<head>`, header/menu and footer. If you change one, change them all.
 - Comment anything non-obvious; the next person will thank you.
 
 - Use CSS for spacing (classes like `intro`, `page-section`, `spaced-heading` in `style.css`), not stacks of `<br>` tags.
@@ -686,6 +755,10 @@ This is a public website about working with elementary school children. Please f
 | Requests go to a new, strangely named tab | The school's value in `SCHOOLS` (`leaders.js`) doesn't exactly match the tab name (watch capitals and trailing spaces). |
 | Archive & Purge menu missing | Reload the sheet; you need edit access. |
 | Archive & Purge missed some rows | Rows above row 6 on a school tab are never archived (they're headers). Make sure the tab has the 5 header rows. |
+| Session Archive says "Couldn't reach the inventory sheet", or Experiment Ideas says it couldn't load the archive | Same as the Leaders Hub: the script deployment is broken or wasn't updated with **New version**. Run the health check (section 9). |
+| A new month doesn't appear on the Session Archive | Archive & Purge wasn't run, or the session was named something without a month/date (it still shows, under that name). The site keeps a copy for up to an hour; reload after that. |
+| An archived experiment shows as its own new card instead of counting as an existing idea | Add the archive's spelling to that idea's `aka: [...]` in `ideas-data.js` (6.8). |
+| A school shows as a short tab name (e.g. `CV`) on the Session Archive | Add it to `SCHOOL_NAMES` in `archive-data.js`. |
 | Calendar is blank | Scroll down to it (it loads on scroll). If still blank, the calendar's sharing must be **public** in Google Calendar settings. |
 | Website completely down / "domain not found" | The domain may have expired: it's due for renewal **before Sept 2, 2028** on **Porkbun**. Ask **Mr. Kelcey Burris** (account owner) to check and renew. Also check repo → **Settings → Pages** shows `www.uhsstem.org`, and keep the `CNAME` file. |
 
@@ -711,7 +784,8 @@ For the outgoing lead, before graduating:
 - [ ] **Instagram:** pass on the login.
 - [ ] **Password:** change `FORM_PASSWORD` for the new year (section 6.4).
 - [ ] **Contact page:** update advisors, student leaders and school point people (6.1, 6.2).
-- [ ] **Footer year** on all five pages.
+- [ ] **Footer year** on every page.
+- [ ] Remind the next leaders: **keep the same inventory sheet every year** (never copy it), and run Archive & Purge monthly.
 
 For incoming leaders, in your first week:
 
