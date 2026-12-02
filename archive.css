@@ -1,0 +1,40 @@
+/* ========================================================
+   SESSION ARCHIVE PAGE (only loaded on archive.html, after ideas.css)
+   ======================================================== */
+
+/* Totals row */
+.archive-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.archive-stat { background-color: var(--card-bg); box-shadow: var(--card-shadow); border-top: 3px solid var(--primary-red); border-radius: 6px; padding: 14px 16px; }
+.archive-stat b { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.archive-stat span { color: var(--silver); font-size: 0.85rem; }
+
+/* One section per session (month) */
+.archive-session { margin-top: 30px; }
+.archive-session h2 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--divider); }
+.archive-session-count { color: var(--silver); font-size: 0.9rem; font-weight: 600; }
+.archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: start; }
+
+/* One card per school visit */
+.archive-card { background-color: var(--card-bg); box-shadow: var(--card-shadow); border-left: 4px solid var(--primary-red); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.archive-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.archive-card h3 { font-size: 1.1rem; }
+.archive-meta { color: var(--silver); font-size: 0.85rem; }
+
+/* Each experiment opens to show its materials */
+.archive-exp { border-top: 1px solid var(--divider); }
+.archive-exp > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0; cursor: pointer; list-style: none;
+  font-weight: 600; color: var(--text-strong);
+}
+.archive-exp > summary::-webkit-details-marker { display: none; }
+.archive-exp > summary::before { content: '▸'; color: var(--primary-red); transition: transform 0.15s ease; }
+.archive-exp[open] > summary::before { transform: rotate(90deg); }
+.archive-exp-name { flex: 1; }
+.archive-exp-count { color: var(--text-faint); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.archive-materials { list-style: none; margin: 0 0 10px 20px; font-size: 0.88rem; line-height: 1.45; }
+.archive-materials li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 3px 0; color: var(--text-soft); }
+.archive-qty { color: var(--silver); font-variant-numeric: tabular-nums; }
+.archive-qty::before { content: '× '; }
+.archive-note { flex-basis: 100%; color: var(--text-faint); font-size: 0.82rem; overflow-wrap: anywhere; }
+.archive-exp .idea-link { margin: 0 0 10px 20px; min-height: 32px; font-size: 0.82rem; }
+.archive-exp .idea-missing { margin: 0 0 10px 20px; font-size: 0.85rem; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UHS STEM Academy | Session Archive</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <!-- Light / dark theme: runs before the page is drawn so it never flashes the wrong colours (see script.js) -->
+    <script>(function(){var t;try{t=localStorage.getItem('uhs-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="style.css?v=2.8">
+    <script src="script.js?v=2.9" defer></script>
+    <link rel="stylesheet" href="ideas.css?v=1.3">
+    <link rel="stylesheet" href="archive.css?v=1.0">
+    <script src="ideas-data.js?v=1.3" defer></script>
+    <script src="archive-data.js?v=1.0" defer></script>
+    <script src="archive.js?v=1.0" defer></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <a href="index.html"><img src="images/logo.webp" alt="UHS STEM Academy Logo" width="160" height="160"></a>
+        </div>
+
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+
+        <nav>
+            <ul id="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="leaders.html" aria-current="page">Leaders Hub</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <a class="back-link" href="leaders.html">&larr; Leaders Hub</a>
+        <h1>Session Archive</h1>
+        <p class="intro">Every school, every session: what we ran and what it took. This page updates by itself each time a session is archived in the inventory sheet. Tap an experiment to see its materials, or open its idea card for instructions.</p>
+
+        <div class="archive-stats" id="archiveStats" hidden></div>
+
+        <div class="idea-tools" id="archiveTools" hidden>
+            <input type="search" id="archiveSearch" placeholder="Search schools, experiments or materials" aria-label="Search the archive">
+            <div class="filter-row" role="group" aria-label="School">
+                <span class="filter-label">School</span>
+                <div class="filter-chips" id="schoolChips"></div>
+            </div>
+        </div>
+
+        <p class="idea-count" id="archiveStatus" aria-live="polite">Loading the archive…</p>
+        <div id="archiveList"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Union High School STEM Academy</p>
+        <p><a class="social-link" href="https://www.instagram.com/uhsstem?utm_source=qr" target="_blank" rel="noopener noreferrer">Follow us on Instagram @uhsstem</a></p>
+    </footer>
+
+</body>
+</html>

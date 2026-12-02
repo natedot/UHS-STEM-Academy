@@ -7,7 +7,21 @@ The form itself lives on the website (`leaders.html`, `leaders.js`, `leaders.css
 request to this script's `doPost` without a Google sign-in, so the Google account a device is signed
 into can't block it (embedding Google's page did, which caused blank boxes).
 
-- `Code.gs` – `doPost` entry point, password check, materials requests, feedback/attendance (with photos), Archive & Purge menu
+- `Code.gs` – `doPost` entry point, password check, materials requests, feedback/attendance (with photos), Archive & Purge menu,
+  and `getArchive`, which the website's Session Archive and Experiment Ideas pages read
+
+## Monthly: archive the session
+
+After each month's sessions, open the sheet and choose **🛠️ Leaders Hub Admin → Archive & Purge Session Data**.
+Leave the name blank (it defaults to the month, e.g. "December 2026") or type a month or date.
+That's all: the website's **Session Archive** page (`archive.html`) and the **Done at** dates on the Experiment
+Ideas cards read the Archive tab directly, so the new session shows up straight away.
+
+- Experiments that don't match an idea card get a card of their own ("From past sessions"). To link one to an
+  existing card instead, add the archive's spelling to that idea's `aka` list in `ideas-data.js`.
+- Only experiments, materials, dates and attendance counts go to the website. Attendance names and written
+  feedback stay in the sheet.
+- The website keeps a copy for up to an hour; archiving or editing the Archive tab clears it.
 
 ## Updating the live form
 

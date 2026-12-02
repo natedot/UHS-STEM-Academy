@@ -28,7 +28,7 @@ const MAX_PHOTOS = 10;
  * signed into can't block the form.
  */
 function doPost(e) {
-  const handlers = { verifyPassword, processForm, submitFeedback, logVisit };
+  const handlers = { verifyPassword, processForm, submitFeedback, logVisit, getArchive };
   let result;
   try {
     const request = JSON.parse(e.postData.contents);
@@ -134,6 +134,83 @@ function logVisit(payload) {
     ].concat(d.rest)], 2);
     return "OK";
   });
+}
+
+/**
+ * Called by the website's Session Archive and Experiment Ideas pages (no password needed).
+ * Reads the Archive tab and returns what each school ran in each session: experiments, materials and
+ * how many kids came. Attendance names and written feedback are NOT sent, because those pages are public.
+ * The answer is cached for an hour; Archive & Purge and edits to the Archive tab clear it.
+ *
+ * Returns { sessions: [{ label, date, schools: [{ school, date, attended, experiments: [{ name, materials: [[item, qty, notes]] }] }] }] }
+ * date is 'YYYY-MM-DD', 'YYYY-MM' or '' when it can't be worked out from the session name.
+ */
+const ARCHIVE_CACHE_KEY = "archive-json-v1";
+
+function getArchive() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get(ARCHIVE_CACHE_KEY);
+  if (cached) return JSON.parse(cached);
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Archive");
+  const result = { sessions: [] };
+  if (!sheet || sheet.getLastRow() < 2) return result;
+
+  const tz = Session.getScriptTimeZone();
+  const strip = v => String(v).replace(/^[^A-Za-z0-9]+/, "").trim(); // drops the 📅 🏫 🧪 📝 markers
+  // Sheets turns quantities like "3-4" into dates; turn them back into "3-4"
+  const text = v => v instanceof Date ? Utilities.formatDate(v, tz, "M-d") : String(v).trim();
+
+  let session = null, school = null, experiment = null, inFeedback = false;
+  for (const [a, b, c, d, e, f] of sheet.getRange(2, 1, sheet.getLastRow() - 1, 6).getValues()) {
+    if (String(a).trim()) {
+      const label = strip(a);
+      session = { label, date: parseSessionDate_(label), schools: [] };
+      result.sessions.push(session);
+      school = experiment = null;
+    } else if (String(b).trim() && session) {
+      school = { school: strip(b), date: session.date, attended: null, experiments: [] };
+      session.schools.push(school);
+      experiment = null;
+    } else if (String(c).trim() && school) {
+      const name = strip(c);
+      inFeedback = /^Feedback\b/i.test(name);
+      if (inFeedback) {
+        const date = parseSessionDate_(name.replace(/^Feedback\s*/i, ""));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) school.date = date;
+        experiment = null;
+      } else {
+        experiment = { name, materials: [] };
+        school.experiments.push(experiment);
+      }
+    } else if (String(d).trim() && school) {
+      if (inFeedback) {
+        const count = String(d).match(/^Attendance \((\d+)\)/);
+        if (count) school.attended = Number(count[1]);
+      } else if (experiment) {
+        experiment.materials.push([text(d), text(e), text(f)]);
+      }
+    }
+  }
+
+  try { cache.put(ARCHIVE_CACHE_KEY, JSON.stringify(result), 3600); } catch (err) { /* too big to cache: still works, just slower */ }
+  return result;
+}
+
+/** '10/14/2026' -> '2026-10-14', 'October 2026' -> '2026-10', anything else -> '' */
+function parseSessionDate_(label) {
+  const s = String(label).trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return `${m[3]}-${("0" + m[1]).slice(-2)}-${("0" + m[2]).slice(-2)}`;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  m = s.match(/([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})/);
+  if (m && months.indexOf(m[1].toLowerCase()) >= 0) return `${m[2]}-${("0" + (months.indexOf(m[1].toLowerCase()) + 1)).slice(-2)}`;
+  return "";
+}
+
+/** Simple trigger: hand edits to the Archive tab show up on the website right away */
+function onEdit(e) {
+  if (e && e.range && e.range.getSheet().getName() === "Archive") CacheService.getScriptCache().remove(ARCHIVE_CACHE_KEY);
 }
 
 /** Makes sure the sheet has at least `lastRow` rows (setValues can't grow a sheet like appendRow can) */
@@ -322,11 +399,12 @@ function archiveAndPurge() {
     ui.ButtonSet.YES_NO);
   if (confirmResponse !== ui.Button.YES) return;
 
-  // 2. Prompt for Session Date (defaults to today if left blank)
-  const sessionPrompt = ui.prompt('Archive Session', 'Enter the Session Date/Name (e.g., "10/24/2026" or "Fall Session 1"):', ui.ButtonSet.OK_CANCEL);
+  // 2. Prompt for the session name (defaults to this month, e.g. "December 2026").
+  //    Use a month + year or a date so the website's Session Archive can sort and show it.
+  const thisMonth = Utilities.formatDate(new Date(), tz, "MMMM yyyy");
+  const sessionPrompt = ui.prompt('Archive Session', `Enter the session month (e.g., "${thisMonth}") or date (e.g., "10/24/2026"). Leave blank for ${thisMonth}:`, ui.ButtonSet.OK_CANCEL);
   if (sessionPrompt.getSelectedButton() !== ui.Button.OK) return;
-  const sessionName = sessionPrompt.getResponseText().trim() ||
-      Utilities.formatDate(new Date(), tz, "MM/dd/yyyy");
+  const sessionName = sessionPrompt.getResponseText().trim() || thisMonth;
 
   // 3. Gather all data FIRST before touching the archive
   const schools = {};   // schoolName -> { sheet, numRows, experiments: {expName: [rows]}, feedback: [rows] }
@@ -456,5 +534,6 @@ function archiveAndPurge() {
 
   // 9. Neatly collapse all dropdowns
   archiveSheet.collapseAllRowGroups();
+  CacheService.getScriptCache().remove(ARCHIVE_CACHE_KEY); // the website shows the new session right away
   ui.alert("Success!", `Data for "${sessionName}" archived successfully.`, ui.ButtonSet.OK);
 }

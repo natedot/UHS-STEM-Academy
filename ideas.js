@@ -1,4 +1,5 @@
-// Experiment Ideas page (ideas.html). The ideas themselves live in ideas-data.js.
+// Experiment Ideas page (ideas.html). The ideas themselves live in ideas-data.js; when and where each
+// one was run comes live from the sheet's Archive tab (archive-data.js).
 
 const SUBJECTS = {
     chemistry: 'Chemistry',
@@ -20,31 +21,30 @@ const LINK_TYPES = {
 };
 
 // Each filter row: which idea field it checks, and its chips (value '' = "All")
-const FILTERS = [
+const ALL_FILTERS = [
     { key: 'subject', label: 'Subject', options: [['', 'All'], ...Object.entries(SUBJECTS)] },
     { key: 'grade', label: 'Grade', options: [['', 'All'], ['K-2', 'K-2'], ['3-5', '3-5'], ['unset', 'Not set yet']] },
     { key: 'time', label: 'Time', options: [['', 'Any'], ['10', '10 min'], ['20', '20 min'], ['30+', '30+ min'], ['unset', 'Not set yet']] },
+    { key: 'ran', label: 'Run', options: [['', 'All'], ['yes', 'Done in a session'], ['no', 'Not done yet']] },
     { key: 'category', label: 'Source', options: [['', 'All'], ...Object.entries(IDEA_CATEGORIES)] }
 ];
+let FILTERS = [];
+let archiveLoaded = false;
 
-// Hide the "Not set yet" chip when every idea already has that field filled in
-FILTERS.forEach(f => {
-    if (IDEAS.every(idea => idea[f.key])) f.options = f.options.filter(([value]) => value !== 'unset');
-});
-
-// '2026-11-18' -> 'Nov 18, 2026'; '2026-11' -> 'Nov 2026'
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function formatDate(date) {
-    const [y, m, d] = date.split('-');
-    return d ? `${MONTHS[m - 1]} ${Number(d)}, ${y}` : `${MONTHS[m - 1]} ${y}`;
+// Every time and place an idea was run: its own `done` list plus whatever the Archive tab adds
+IDEAS.forEach(idea => { idea.runs = (idea.done || []).slice(); });
+function updateRan() {
+    IDEAS.forEach(idea => { idea.ran = idea.runs.length ? 'yes' : 'no'; });
 }
+updateRan();
+
 function doneText(idea) {
-    return (idea.done || [])
-        .slice().sort((a, b) => a.date.localeCompare(b.date))
-        .map(({ date, school }) => `${school} (${formatDate(date)})`).join(', ');
+    return idea.runs.slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(({ date, school }) => date ? `${school} (${formatDate(date)})` : school).join(', ');
 }
 
-const active = { subject: '', grade: '', time: '', category: '' };
+const active = { subject: '', grade: '', time: '', ran: '', category: '' };
 const searchBox = document.getElementById('ideaSearch');
 
 function matches(idea) {
@@ -59,7 +59,8 @@ function matches(idea) {
     }
     const q = searchBox.value.trim().toLowerCase();
     if (!q) return true;
-    return [idea.name, idea.desc, idea.materials, idea.notes, idea.where, doneText(idea)].join(' ').toLowerCase().includes(q);
+    return [idea.name, (idea.aka || []).join(' '), idea.desc, idea.materials, idea.notes, idea.where, doneText(idea)]
+        .join(' ').toLowerCase().includes(q);
 }
 
 function el(tag, className, text) {
@@ -71,6 +72,7 @@ function el(tag, className, text) {
 
 function card(idea) {
     const article = el('article', `idea-card subject-${idea.subject}`);
+    article.id = ideaSlug(idea.name);
 
     const tags = el('div', 'idea-tags');
     tags.append(
@@ -78,6 +80,7 @@ function card(idea) {
         el('span', 'tag' + (idea.grade ? '' : ' tag-unset'), idea.grade ? `Grade ${idea.grade}` : 'Grade ?'),
         el('span', 'tag' + (idea.time ? '' : ' tag-unset'), idea.time ? `${idea.time} min` : 'Time ?')
     );
+    if (idea.runs.length) tags.append(el('span', 'tag tag-done', `✓ Done ${idea.runs.length}×`));
 
     const body = [tags, el('h3', '', idea.name)];
     body.push(el('p', 'idea-desc' + (idea.desc ? '' : ' idea-missing'), idea.desc || 'No description yet; check the link.'));
@@ -117,25 +120,33 @@ function render() {
     });
 }
 
-// Build the filter chip rows
+// Build the filter chip rows. Chips that can't narrow anything are left out:
+// "Not set yet" once every idea has that field, and the Run row until the archive has loaded.
 const filterBox = document.getElementById('ideaFilters');
-FILTERS.forEach(({ key, label, options }) => {
-    const row = el('div', 'filter-row');
-    row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', label);
-    row.append(el('span', 'filter-label', label));
-    const chips = el('div', 'filter-chips');
-    options.forEach(([value, text]) => {
-        const chip = el('button', 'chip' + (key === 'subject' && value ? ` subject-${value}` : ''), text);
-        chip.type = 'button';
-        chip.dataset.key = key;
-        chip.dataset.value = value;
-        chip.addEventListener('click', () => { active[key] = value; render(); });
-        chips.append(chip);
+function buildFilters() {
+    FILTERS = ALL_FILTERS
+        .filter(f => f.key !== 'ran' || archiveLoaded)
+        .map(f => ({ ...f, options: IDEAS.every(idea => idea[f.key]) ? f.options.filter(([v]) => v !== 'unset') : f.options }));
+    filterBox.replaceChildren();
+    FILTERS.forEach(({ key, label, options }) => {
+        const row = el('div', 'filter-row');
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', label);
+        row.append(el('span', 'filter-label', label));
+        const chips = el('div', 'filter-chips');
+        options.forEach(([value, text]) => {
+            const chip = el('button', 'chip' + (key === 'subject' && value ? ` subject-${value}` : ''), text);
+            chip.type = 'button';
+            chip.dataset.key = key;
+            chip.dataset.value = value;
+            chip.addEventListener('click', () => { active[key] = value; render(); });
+            chips.append(chip);
+        });
+        row.append(chips);
+        filterBox.append(row);
     });
-    row.append(chips);
-    filterBox.append(row);
-});
+}
+buildFilters();
 
 searchBox.addEventListener('input', render);
 document.getElementById('clearFilters').addEventListener('click', () => {
@@ -167,3 +178,53 @@ fillExtra('slideTemplates', SLIDE_TEMPLATES, 'None added yet. Add them to SLIDE_
 document.getElementById('avoidList').append(...AVOID.map(name => el('li', '', name)));
 
 render();
+
+// Opening ideas.html#some-idea (e.g. from the Session Archive) scrolls to that card and highlights it
+function showLinkedCard() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (!target || !target.classList.contains('idea-card')) return false;
+    target.classList.add('idea-card-linked');
+    target.scrollIntoView({ block: 'center' });
+    return true;
+}
+let linkedShown = showLinkedCard();
+
+// Pull in the session archive: add its runs to the matching cards, and make a card for any experiment
+// that isn't in ideas-data.js yet (grouped by name, with the materials from its most recent run).
+const archiveStatus = document.getElementById('archiveStatus');
+archiveStatus.textContent = 'Loading when and where each idea was run…';
+loadArchive().then(data => {
+    const extra = new Map();
+    archiveVisits(data).forEach(visit => visit.experiments.forEach(exp => {
+        let idea = exp.idea;
+        if (!idea) {
+            const key = nameKey(exp.name);
+            idea = extra.get(key);
+            if (!idea) {
+                idea = {
+                    name: exp.name.trim(), subject: 'other', grade: '', time: '', category: 'sessions',
+                    desc: '', materials: '', materialsDate: '', where: '', links: [], runs: [],
+                    notes: 'Added automatically from the session archive. Add it to ideas-data.js to fill in the details.'
+                };
+                extra.set(key, idea);
+            }
+            if (visit.date >= idea.materialsDate) {
+                idea.materialsDate = visit.date;
+                idea.materials = exp.materials.map(([item, qty]) => qty ? `${item} (${qty})` : item).join(', ');
+            }
+        }
+        if (!idea.runs.some(r => r.school === visit.school && r.date === visit.date)) {
+            idea.runs.push({ date: visit.date, school: visit.school });
+        }
+    }));
+    IDEAS.push(...extra.values());
+    archiveLoaded = true;
+    updateRan();
+    buildFilters();
+    render();
+    archiveStatus.textContent = '';
+    if (!linkedShown) linkedShown = showLinkedCard();
+}).catch(() => {
+    archiveStatus.textContent = 'Couldn’t load the session archive right now, so “Done at” dates may be missing.';
+});

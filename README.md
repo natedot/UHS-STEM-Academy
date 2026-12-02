@@ -156,6 +156,10 @@ uhsstem/
 ├── ideas-data.js       ⭐ The list of experiment ideas, ice breakers, slide templates and "avoid" list (edit this)
 ├── ideas.js            The Experiment Ideas page's filters and search
 ├── ideas.css           The Experiment Ideas page's styles
+├── archive.html        Session Archive page: what every school ran each month (linked from the Leaders Hub)
+├── archive.js          The Session Archive page's search and school filter
+├── archive.css         The Session Archive page's styles
+├── archive-data.js     Loads the sheet's Archive tab for both pages, matches experiments to ideas, school display names
 ├── contact.html        Contact page: dropdowns for STEM Advisors, Student Leaders, School Point People
 ├── branches.html       "Branches" page (linked from the bottom of the Contact page)
 ├── about-us.html       About Us page: currently empty and NOT linked in the menu (hidden on purpose)
@@ -409,13 +413,21 @@ subject, grade and time, search them, and open their videos, instructions and pr
   "Canvas page" button, used when there's no outside link). Add `label: '…'` to change a button's text.
 - Ice breakers and slide templates go in `ICE_BREAKERS` / `SLIDE_TEMPLATES` at the bottom (`{ name, desc, link }`);
   the "Experiments to Avoid" list is `AVOID`.
-- Then bump `ideas-data.js?v=` in `ideas.html` so everyone sees the update.
+- Then bump `ideas-data.js?v=` in `ideas.html` and `archive.html` so everyone sees the update.
+
+**"Done at" dates and the Session Archive fill in by themselves.** Both pages read the Archive tab of the inventory
+sheet live, so each month just run **🛠️ Leaders Hub Admin → Archive & Purge Session Data** in the sheet (see
+`apps-script/README.md`). Experiments in the archive that match an idea add a run to its card; anything new gets
+its own "From past sessions" card until someone writes it up in `ideas-data.js`. If an archived experiment should
+count as an existing idea, add its spelling to that idea's `aka: [...]`. For runs that aren't in the Archive tab
+(e.g. older years), add `done: [{ date: '2025-11-18', school: 'Pioneer' }]` to the idea. Tab names like `CV` are
+turned into full school names by `SCHOOL_NAMES` in `archive-data.js`.
 
 ### 6.9 Other small edits
 
 | Change | Where |
 |---|---|
-| Footer year (`© 2026`) | Bottom of each of the 5 `.html` files |
+| Footer year (`© 2026`) | Bottom of each of the 7 `.html` files |
 | Instagram link | Footer of each page (`social-link`) |
 | Inventory Spreadsheet button link | `leaders.html`, the `<a … class="btn">Inventory Spreadsheet</a>` |
 | Menu links | The `<nav>` near the top of each page. Update **all 5 pages** the same way. The current page's link has `aria-current="page"`, which underlines it red. |
