@@ -395,7 +395,7 @@ function archiveAndPurge() {
 
   // 1. Confirm with the user
   const confirmResponse = ui.alert('Confirm Archive & Purge',
-    'Are you sure you want to archive this session? This will move all materials and feedback to the Archive tab and clear the school and Feedback tabs.',
+    'Are you sure you want to archive this session? This will move all materials and feedback to the Archive tab, clear the school and Feedback tabs, and reset the inventory highlighting.',
     ui.ButtonSet.YES_NO);
   if (confirmResponse !== ui.Button.YES) return;
 
@@ -409,12 +409,14 @@ function archiveAndPurge() {
   // 3. Gather all data FIRST before touching the archive
   const schools = {};   // schoolName -> { sheet, numRows, experiments: {expName: [rows]}, feedback: [rows] }
   const schoolFor = name => (schools[name] = schools[name] || { experiments: {}, feedback: [] });
+  const schoolSheets = []; // every school tab, so the inventory highlighting is reset even on tabs with no requests
 
   for (const sheet of ss.getSheets()) {
     const sheetName = sheet.getName();
 
     // Skip non-school tabs
     if (sheetName === "Archive" || sheetName === "ORDER" || sheetName === FEEDBACK_SHEET || sheetName === LOG_SHEET || sheetName === VISIT_SHEET || sheetName.includes("Template")) continue;
+    schoolSheets.push(sheet);
 
     const lastRow = sheet.getLastRow();
     if (lastRow < FIRST_DATA_ROW) continue; // No materials requested here
@@ -529,6 +531,12 @@ function archiveAndPurge() {
     if (!school.sheet) continue; // Feedback-only school
     school.sheet.getRange(FIRST_DATA_ROW, 1, school.numRows, NUM_COLS).clearContent();
     school.sheet.getRange("D1").clearContent(); // Clears the typed session date
+  }
+  // Reset the inventory highlighting (green = have it, orange = need to order, etc.) on every school tab.
+  // Only the request rows are touched; the headers in rows 1-5 keep their formatting.
+  for (const sheet of schoolSheets) {
+    const maxRows = sheet.getMaxRows();
+    if (maxRows >= FIRST_DATA_ROW) sheet.getRange(FIRST_DATA_ROW, 1, maxRows - FIRST_DATA_ROW + 1, NUM_COLS).setBackground(null);
   }
   if (feedbackRows.length) feedbackSheet.getRange(2, 1, feedbackRows.length, FEEDBACK_HEADERS.length).clearContent();
 

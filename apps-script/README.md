@@ -14,6 +14,8 @@ into can't block it (embedding Google's page did, which caused blank boxes).
 
 After each month's sessions, open the sheet and choose **🛠️ Leaders Hub Admin → Archive & Purge Session Data**.
 Leave the name blank (it defaults to the month, e.g. "December 2026") or type a month or date.
+It also clears the inventory highlighting (the green/orange fill) from row 6 down on every school tab,
+so the next month's requests start uncolored. The headers in rows 1-5 keep their formatting.
 That's all: the website's **Session Archive** page (`archive.html`) and the **Done at** dates on the Experiment
 Ideas cards read the Archive tab directly, so the new session shows up straight away.
 
