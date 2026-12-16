@@ -45,7 +45,7 @@ function experimentRow(exp) {
     }
     if (exp.idea) {
         const link = el('a', 'idea-link idea-link-quiet', 'Open idea card →');
-        link.href = 'ideas.html#' + ideaSlug(exp.idea.name);
+        link.href = 'ideas#' + ideaSlug(exp.idea.name);
         box.append(link);
     }
     return box;
