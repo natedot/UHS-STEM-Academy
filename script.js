@@ -1,3 +1,10 @@
+// Clean addresses: show uhsstem.org/leaders instead of /leaders.html, and uhsstem.org/ instead of /index.html,
+// even when someone arrives from an old bookmark or link. Only the address bar changes; the page doesn't reload.
+if (location.protocol !== 'file:' && /\.html$/.test(location.pathname)) {
+    const clean = location.pathname.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    history.replaceState(history.state, '', clean + location.search + location.hash);
+}
+
 // Mobile hamburger menu (loaded with `defer` on every page, so the DOM is ready)
 const hamburger = document.getElementById('hamburger');
 const navMenu = document.getElementById('nav-menu');
