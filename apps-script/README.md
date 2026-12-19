@@ -29,7 +29,44 @@ Ideas cards read the Archive tab directly, so the new session shows up straight 
   its 📝 Feedback row if that's in the same month as the session; otherwise the session name's date is used.
 - The website keeps a copy for up to an hour; archiving or editing the Archive tab clears it.
 
+## Automatic deploys from GitHub
+
+`.github/workflows/deploy-apps-script.yml` puts `Code.gs` live whenever it changes on `main`: it downloads the
+sheet's current Apps Script project, swaps in the new `Code.gs` (the manifest and any other files stay as they are),
+uploads it and updates the existing deployment with a new version, so the web address doesn't change. Watch it on
+the repo's **Actions** tab (green tick = live). You can also run it by hand there: **Deploy Apps Script → Run workflow**.
+
+It won't deploy if the live project has no `Code.gs` or the web app isn't set to **Who has access: Anyone**.
+
+### One-time setup
+
+1. **Turn on the Apps Script API** at script.google.com/home/usersettings, signed in as the sheet's owner.
+2. **Make a login file** in Google Cloud Shell (shell.cloud.google.com, signed in as the sheet's owner):
+   - Run `npx @google/clasp login --no-localhost`, open the link it prints, choose the sheet's owner and click **Allow**.
+   - The tab ends on a "can't be reached" `localhost` page. Copy that whole address and paste it back into Cloud Shell.
+   - Run `cloudshell download ~/.clasprc.json` and open the downloaded file in Notepad or TextEdit.
+3. **Add two secrets** on GitHub: the repo's **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLASPRC_JSON`: the whole contents of that file.
+   - `SCRIPT_ID`: in the Apps Script editor, **⚙️ Project Settings → IDs → Script ID**.
+4. **Clean up:** delete the downloaded file, and run `rm ~/.clasprc.json` in Cloud Shell.
+5. **Test it:** **Actions → Deploy Apps Script → Run workflow**.
+
+The login file lets GitHub change your Apps Script projects. Keep it only in the GitHub secret, never in a file in
+this repo, an email or a chat. To cut GitHub off, remove **clasp** at myaccount.google.com/permissions.
+
+### If it fails
+
+- **"User has not enabled the Apps Script API"**: do step 1, wait a few minutes, then run it again.
+- **"invalid_grant"** or another login error: Google ended the login (this happens after a password change, after
+  removing clasp's access, or after months unused). Redo step 2 and replace the `CLASPRC_JSON` secret.
+- **"isn't a whole .clasprc.json file"**: the secret was cut or line-broken while copying. Copy it again from the
+  downloaded file, not from the terminal.
+- **Deployment not found**: someone used **New deployment**. Put the new ID (between `/s/` and `/exec` in the
+  web app URL) in `DEPLOYMENT_ID` at the top of the workflow file, and in `SCRIPT_URL` in `script.js`.
+
 ## Updating the live form
+
+If the GitHub Action is set up, skip this: it does these steps for you.
 
 1. Paste the changed file(s) into the Apps Script editor (Extensions → Apps Script from the sheet) and save.
 2. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy.**

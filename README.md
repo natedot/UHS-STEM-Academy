@@ -643,6 +643,11 @@ longer used and have been removed.)
 
 ### Deploying a change (very important)
 
+> 🤖 Once the GitHub Action is set up ([apps-script/README.md → Automatic deploys from GitHub](apps-script/README.md#automatic-deploys-from-github)),
+> changing `apps-script/Code.gs` on GitHub's `main` branch does all of this for you. Check the repo's **Actions** tab:
+> a green tick means it's live. Edits made only in the Apps Script editor get replaced by the GitHub copy the next
+> time it deploys, so make changes on GitHub instead.
+
 Saving the code is **not enough**: the website talks to a **deployment**, which is a frozen copy.
 
 1. Edit and **save** (Ctrl/Cmd + S).

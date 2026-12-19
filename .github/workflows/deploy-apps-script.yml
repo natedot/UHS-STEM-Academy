@@ -1,0 +1,74 @@
+# Puts apps-script/Code.gs live in the inventory sheet's Apps Script project whenever it changes on main,
+# so nobody has to paste it into the editor and redeploy by hand. Setup and troubleshooting:
+# apps-script/README.md → "Automatic deploys from GitHub".
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/Code.gs']
+  workflow_dispatch: # "Run workflow" button on the Actions tab
+
+concurrency:
+  group: deploy-apps-script
+  cancel-in-progress: false
+
+env:
+  # The deployment the website talks to: the part between /s/ and /exec in SCRIPT_URL (script.js).
+  # Updating this deployment keeps the same web address, like "Manage deployments → New version".
+  DEPLOYMENT_ID: AKfycbysDq5um3VDU4LjH4Bnhhw3-myMZpQP-RjdVgUwbBjKF1cj2Ygu3Jdu3scMWyQJ2uEZ
+  CLASP: npx --yes @google/clasp@3.4.1
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the secrets are set
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "::error::Add the CLASPRC_JSON and SCRIPT_ID secrets first (see apps-script/README.md → Automatic deploys from GitHub)."
+            exit 1
+          fi
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          chmod 600 ~/.clasprc.json
+          jq -e '.tokens.default.refresh_token' ~/.clasprc.json > /dev/null \
+            || { echo "::error::CLASPRC_JSON isn't a whole .clasprc.json file. Copy it again with 'cloudshell download ~/.clasprc.json'."; exit 1; }
+
+      - name: Download the live project
+        env:
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          mkdir live && cd live
+          jq -n --arg id "$SCRIPT_ID" '{scriptId: $id, rootDir: ".", scriptExtensions: [".gs"]}' > .clasp.json
+          $CLASP pull
+          echo "Files in the live project:"; ls -1
+
+      - name: Swap in the new Code.gs
+        working-directory: live
+        run: |
+          # Only Code.gs is replaced: the manifest (appsscript.json, which holds the permissions and the
+          # web app settings) and any other files stay exactly as they are in the sheet's project.
+          [ -f Code.gs ] || { echo "::error::The live project has no file named Code.gs, so nothing was changed."; exit 1; }
+          cp ../apps-script/Code.gs Code.gs
+          # The web app must stay open to anyone, or the website's forms and archive stop working
+          jq -e '.webapp.access == "ANYONE_ANONYMOUS"' appsscript.json > /dev/null \
+            || { echo "::error::appsscript.json doesn't say the web app is open to Anyone, so it wasn't deployed. Deploy once by hand with Who has access: Anyone."; exit 1; }
+
+      - name: Upload and deploy a new version
+        working-directory: live
+        run: |
+          $CLASP push --force
+          $CLASP create-deployment --deploymentId "$DEPLOYMENT_ID" --description "GitHub ${GITHUB_SHA::7}"
+
+      - name: Forget the login
+        if: always()
+        run: rm -f ~/.clasprc.json
