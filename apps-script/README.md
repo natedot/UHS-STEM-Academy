@@ -23,6 +23,10 @@ Ideas cards read the Archive tab directly, so the new session shows up straight 
   existing card instead, add the archive's spelling to that idea's `aka` list in `ideas-data.js`.
 - Only experiments, materials, dates and attendance counts go to the website. Attendance names and written
   feedback stay in the sheet.
+- **Renaming:** you can rename a session (the 📅 row), a school (🏫) or an experiment (🧪) right in the Archive tab, and
+  the Session Archive page and the "Done at" dates update. Reload the web page to see it. Keep a month + year or a date
+  in session names ("December 2026", "12/5/2026", "Dec 5, 2026") so the website can date them. A school's date comes from
+  its 📝 Feedback row if that's in the same month as the session; otherwise the session name's date is used.
 - The website keeps a copy for up to an hour; archiving or editing the Archive tab clears it.
 
 ## Updating the live form

@@ -62,6 +62,7 @@ function ideaSlug(name) {
 }
 
 // Fetches the archive once per visit (kept for 10 minutes in this browser tab so moving between pages is instant).
+// Reloading the page always fetches it fresh, so a session renamed in the sheet shows up on the next reload.
 // Resolves to { sessions: [...] } or rejects if the sheet can't be reached.
 const ARCHIVE_STORE_KEY = 'uhs-archive-v1';
 let archivePromise = null;
@@ -69,7 +70,9 @@ function loadArchive() {
     if (archivePromise) return archivePromise;
     archivePromise = (async () => {
         try {
-            const saved = JSON.parse(sessionStorage.getItem(ARCHIVE_STORE_KEY) || 'null');
+            const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+            const reloaded = nav && nav.type === 'reload';
+            const saved = reloaded ? null : JSON.parse(sessionStorage.getItem(ARCHIVE_STORE_KEY) || 'null');
             if (saved && Date.now() - saved.at < 10 * 60 * 1000) return saved.data;
         } catch (err) { /* private browsing: just fetch */ }
         const response = await fetch(SCRIPT_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'getArchive' }) });

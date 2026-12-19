@@ -176,8 +176,10 @@ function getArchive() {
       const name = strip(c);
       inFeedback = /^Feedback\b/i.test(name);
       if (inFeedback) {
+        // The feedback's own date pins down the day this school ran it, but only if it falls in the session's
+        // month: if the session has been renamed to another month, the new name wins.
         const date = parseSessionDate_(name.replace(/^Feedback\s*/i, ""));
-        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) school.date = date;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && (!session.date || date.slice(0, 7) === session.date.slice(0, 7))) school.date = date;
         experiment = null;
       } else {
         experiment = { name, materials: [] };
@@ -197,18 +199,29 @@ function getArchive() {
   return result;
 }
 
-/** '10/14/2026' -> '2026-10-14', 'October 2026' -> '2026-10', anything else -> '' */
+/**
+ * Works out the date from a session name, wherever it is in the name:
+ * '10/14/2026' or '10-14-2026' or '2026-10-14' -> '2026-10-14', 'Oct 14, 2026' -> '2026-10-14',
+ * 'October 2026' or 'Fall session (Oct 2026)' -> '2026-10', anything else -> ''
+ */
 function parseSessionDate_(label) {
   const s = String(label).trim();
-  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  if (m) return `${m[3]}-${("0" + m[1]).slice(-2)}-${("0" + m[2]).slice(-2)}`;
+  const pad = n => ("0" + n).slice(-2);
+  let m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = s.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+  if (m) return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;
   const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-  m = s.match(/([A-Za-z]{3})[A-Za-z]*\.?\s+(\d{4})/);
-  if (m && months.indexOf(m[1].toLowerCase()) >= 0) return `${m[2]}-${("0" + (months.indexOf(m[1].toLowerCase()) + 1)).slice(-2)}`;
+  m = s.match(/\b([A-Za-z]{3})[A-Za-z]*\.?\s+(?:(\d{1,2})(?:st|nd|rd|th)?,?\s+)?(\d{4})/);
+  const month = m ? months.indexOf(m[1].toLowerCase()) : -1;
+  if (month >= 0) return m[2] ? `${m[3]}-${pad(month + 1)}-${pad(m[2])}` : `${m[3]}-${pad(month + 1)}`;
   return "";
 }
 
-/** Simple trigger: hand edits to the Archive tab show up on the website right away */
+/**
+ * Simple trigger: hand edits to the Archive tab (renaming a session, school or experiment, fixing a date)
+ * show up on the website right away
+ */
 function onEdit(e) {
   if (e && e.range && e.range.getSheet().getName() === "Archive") CacheService.getScriptCache().remove(ARCHIVE_CACHE_KEY);
 }
