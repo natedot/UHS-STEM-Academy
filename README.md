@@ -90,6 +90,8 @@ planning meeting, collect **materials** at the planning meeting, collect **feedb
       Experiment Ideas page get their "Done at" dates from the same data. See [6.8](#68-add-or-edit-experiment-ideas)
       if an experiment shows up as its own new card when it should count as an existing idea.
 - [ ] Check the school tabs (row 6 down) and the Feedback tab are empty again. **The sheet is now ready for next month's planning meeting.**
+- [ ] Typo or wrong month in the session name? Just retype it in the Archive tab: see
+      [Renaming or fixing an archived session](#renaming-or-fixing-an-archived-session).
 
 > **Don't archive early.** Archive & Purge clears the school tabs and Feedback tab. Anything submitted *after* you run
 > it goes into next month's batch, so only run it once everyone's feedback is in. Photos are never deleted; they stay in
@@ -107,6 +109,10 @@ The short version of everything below. If you only read one section, read this o
   Running Archive & Purge each month is all it takes.
 - **Leaders Hub submissions, Submission Log, Visit Log:** written by the sheet's script automatically.
 - **The website itself:** any change committed to `main` on GitHub is live within a few minutes ([section 4](#4-how-the-website-gets-published)).
+- **The sheet's script (`Code.gs`):** any change to `apps-script/Code.gs` on `main` is deployed to the sheet by a
+  GitHub Action within about a minute ([Automatic deploys from GitHub](#automatic-deploys-from-github)).
+- **Renamed sessions, schools and experiments:** retype them in the Archive tab and the website follows
+  ([section 8](#renaming-or-fixing-an-archived-session)).
 
 ### Every month
 
@@ -148,7 +154,8 @@ The short version of everything below. If you only read one section, read this o
 | Rename a school tab without updating `leaders.js` | Requests would go to a new, oddly named tab ([6.3](#63-add-or-remove-a-school-everywhere)). |
 | Type a session name like "Fall Session 1" in Archive & Purge | Use a month (`December 2026`) or a date, so the Session Archive can sort it. Leaving it blank does this for you. |
 | Archive before every school's feedback is in | Anything submitted afterwards lands in next month's batch. |
-| Paste changed `Code.gs` into Apps Script without deploying a **New version** | The website keeps using the old copy until you do. |
+| Change `Code.gs` in the Apps Script editor instead of on GitHub | The next automatic deploy replaces it with the GitHub copy, and your change is lost. Edit `apps-script/Code.gs` on GitHub ([section 9](#deploying-a-change-very-important)). |
+| Paste the `.clasprc.json` login anywhere but the GitHub secret | It lets whoever has it change the sheet's script as the owner ([Automatic deploys from GitHub](#automatic-deploys-from-github)). |
 
 ---
 
@@ -182,7 +189,8 @@ There are four separate pieces, and they live in four different places:
   - **📝 Feedback / Attendance**: after a session, list who helped and what went well / badly / could improve,
     and optionally upload photos.
 - **The Apps Script** is a small program attached to the Google Sheet. The website sends it each submission;
-  it checks the password and writes the rows into the right tab.
+  it checks the password and writes the rows into the right tab. Its code is kept in this repository
+  (`apps-script/Code.gs`), and a GitHub Action copies it into the sheet whenever it changes.
 - **The Google Sheet** is where inventory leaders work: each school has its own tab, feedback goes to a `Feedback`
   tab, and after each session someone runs **Archive & Purge** to move everything into a tidy, collapsible `Archive` tab.
 - **Session photos** go into a **Leaders Hub Photos** folder in Google Drive (next to the sheet), one sub-folder per
@@ -199,6 +207,7 @@ There are four separate pieces, and they live in four different places:
 | Domain `www.uhsstem.org` | **Porkbun** (porkbun.com) | **Mr. Kelcey Burris** owns the account. See him for login info and renewal. | Registered Sept 2, 2026 for 2 years. **Must be renewed before Sept 2, 2028**, or the website goes offline. See [Handoff checklist](#13-handoff-checklist). |
 | Inventory Google Sheet | Google Drive (link is on the Leaders Hub page) | Inventory leaders (edit), all leaders (comment) | The Apps Script is inside this sheet. |
 | Apps Script + its deployment | Sheet → **Extensions → Apps Script** | The sheet owner | Runs as the account that deployed it. |
+| Automatic script deploys | Repo → **Settings → Secrets and variables → Actions**: secrets `CLASPRC_JSON` and `SCRIPT_ID` | Repository owner/admins | `CLASPRC_JSON` is a login to the **sheet owner's** Google account. Redo it when the sheet changes owner ([section 9](#automatic-deploys-from-github)). |
 | Leader password | Apps Script → **Project Settings → Script Properties → `FORM_PASSWORD`** | Sheet owner | Never written in any code file. |
 | Session photos | Google Drive folder **Leaders Hub Photos**, in the same Drive folder as the sheet | Share with leaders/advisors only | Photos of children: keep it private (not "anyone with the link"). |
 | Google Calendar | Google Calendar (the club calendar) | Whoever schedules sessions | Events show up on the website automatically. |
@@ -239,14 +248,16 @@ uhsstem/
 │   ├── slideshow/          Other slideshow photos (each in two sizes: name.webp and name-600.webp)
 │   ├── team/               Contact-page photos (120 px)
 │   └── branches/           Branches-page photos (400 px)
-└── apps-script/
-    ├── Code.gs         A COPY of the Apps Script code that runs inside the Google Sheet
-    └── README.md       Short deploy notes for the Apps Script
+├── apps-script/
+│   ├── Code.gs         ⭐ The Apps Script code that runs inside the Google Sheet (edit it here, not in the sheet)
+│   └── README.md       Short notes for the Apps Script
+└── .github/workflows/
+    └── deploy-apps-script.yml   The GitHub Action that puts Code.gs live in the sheet when it changes
 ```
 
-> **Important:** `apps-script/` is a *copy* for safekeeping. Editing it here does **not** change the live script.
-> The live code is inside the Google Sheet (see [section 9](#9-the-apps-script-the-sheets-code)).
-> If you change one, paste the same change into the other so they stay in sync.
+> **Important:** `apps-script/Code.gs` is the **master copy**. When it changes on `main`, a GitHub Action
+> deploys it to the sheet automatically ([section 9](#automatic-deploys-from-github)). Don't edit the code in the
+> Apps Script editor: the next deploy overwrites it.
 
 ---
 
@@ -609,6 +620,33 @@ the feedback is in:
 > The first time someone runs it, Google asks them to authorize the script. Click through **Advanced → Go to …**
 > to allow it.
 
+### Renaming or fixing an archived session
+
+Everything on the Session Archive page and the **Done at** dates on Experiment Ideas is read from the Archive tab,
+so to fix a name or a date you just **retype it in the Archive tab**. No code changes.
+
+1. Open the **Archive** tab and find the row to fix:
+   - a **📅 session** row (dark grey, column A), e.g. `📅 November 2026`,
+   - a **🏫 school** row (light grey, column B),
+   - a **🧪 experiment** row (column C), or
+   - a **📝 Feedback** row (yellow, column C), e.g. `📝 Feedback 11/18/2026`, to fix one school's date.
+2. Click the cell, type the new text and press Enter. The 📅 🏫 🧪 📝 markers are optional; the website ignores them.
+3. Reload the Session Archive or Experiment Ideas page. The change shows straight away.
+
+Rules for session names:
+- **Keep a month and year, or a date, in the name** so the website can sort and date it. All of these work:
+  `December 2026`, `Dec. 2026`, `12/5/2026`, `12-5-2026`, `2026-12-05`, `Dec 5, 2026`, `December 5th 2026`,
+  `Holiday session (Dec 2026)`. A name with no month, like `Fall 2026`, still shows, but with no date.
+- **Where each school's "Done at" date comes from:** its 📝 Feedback row's date, if that's in the **same month** as
+  the session name. Otherwise (no feedback, or the session was renamed to another month) the session name's date.
+- **Renaming an experiment** to match an idea card's name (or one of its `aka` spellings) moves its run onto that
+  card; otherwise it gets its own "From past sessions" card ([6.8](#68-add-or-edit-experiment-ideas)).
+- Don't change the **Feedback** row's wording before the date, or the leading word `Feedback`: the script looks for it.
+
+How it updates: the sheet's `onEdit` clears the script's saved copy whenever the Archive tab is edited, and
+reloading a web page always asks the sheet again. Moving between pages without reloading reuses the copy from the
+last 10 minutes, so reload if a change doesn't show.
+
 ---
 
 ## 9. The Apps Script (the sheet's code)
@@ -617,10 +655,10 @@ the feedback is in:
 
 Open the inventory Google Sheet → **Extensions → Apps Script**. The project has:
 
-- `Code.gs`: all the server code (a copy is in this repository at `apps-script/Code.gs`).
-
-(Older versions also had an `Index.html` file and a `doGet` function for the previous embedded form. They're no
-longer used and have been removed.)
+- `Code.gs`: all the server code. The master copy is in this repository at `apps-script/Code.gs`.
+- `Index.html`: left over from the old embedded form. Nothing uses it, and it's harmless.
+- `appsscript.json`: the project settings (time zone, permissions, web app access). Only visible after
+  **⚙️ Project Settings → Show "appsscript.json" manifest file**.
 
 ### What's in `Code.gs`
 
@@ -643,14 +681,79 @@ longer used and have been removed.)
 
 ### Deploying a change (very important)
 
-> 🤖 Once the GitHub Action is set up ([apps-script/README.md → Automatic deploys from GitHub](apps-script/README.md#automatic-deploys-from-github)),
-> changing `apps-script/Code.gs` on GitHub's `main` branch does all of this for you. Check the repo's **Actions** tab:
-> a green tick means it's live. Edits made only in the Apps Script editor get replaced by the GitHub copy the next
-> time it deploys, so make changes on GitHub instead.
+The website talks to a **deployment** of the script, which is a frozen copy. Saving code isn't enough; a new
+**version** of that deployment has to be made. This happens automatically:
 
-Saving the code is **not enough**: the website talks to a **deployment**, which is a frozen copy.
+1. Edit **`apps-script/Code.gs` on GitHub** (or on your computer and push), and commit to `main`.
+2. The **Deploy Apps Script** GitHub Action starts by itself. Watch it on the repo's **Actions** tab.
+   A **green tick** (about a minute) means the new code is live. A **red ✗** means nothing changed in the sheet:
+   open the run to see why, and see [If the automatic deploy fails](#if-the-automatic-deploy-fails).
+3. Test the change on the website.
 
-1. Edit and **save** (Ctrl/Cmd + S).
+To redeploy without changing anything (e.g. after fixing a secret): **Actions → Deploy Apps Script → Run workflow**.
+
+### Automatic deploys from GitHub
+
+`.github/workflows/deploy-apps-script.yml` uses **clasp**, Google's command-line tool for Apps Script. Each run:
+
+1. logs in to Google with the `CLASPRC_JSON` secret (a login of the sheet owner's account),
+2. downloads the live project with `SCRIPT_ID`, so `appsscript.json` and `Index.html` stay exactly as they are,
+3. swaps in the new `Code.gs`, uploads the project, and updates the **existing** deployment with a new version,
+   so the web address in `SCRIPT_URL` (`script.js`) never changes. The deployment ID is written at the top of the
+   workflow file (`DEPLOYMENT_ID`): it's the part of `SCRIPT_URL` between `/s/` and `/exec`.
+
+It refuses to deploy, and changes nothing, if the live project has no file called `Code.gs`, or if
+`appsscript.json` doesn't say the web app is open to **Anyone**, so a mistake can't lock leaders out.
+
+**One-time setup** (already done in Dec 2026; redo it when the sheet changes owner, or when the login stops working).
+Do all of this signed in as **the Google account that owns the sheet**. Nothing needs installing.
+
+1. **Turn on the Apps Script API:** go to script.google.com/home/usersettings and switch **Google Apps Script API** on.
+2. **Make a login file in Google Cloud Shell** (a terminal that runs in your browser):
+   - Open **shell.cloud.google.com**. The first time, accept the terms and wait a minute for it to start.
+   - Paste this (right-click → Paste) and press Enter, then type `y` if it asks to install:
+     ```
+     npx @google/clasp login --no-localhost
+     ```
+   - Open the long `https://accounts.google.com/...` link it prints, pick the sheet owner's account and click **Allow**.
+   - The tab ends on a "This site can't be reached" page at `localhost`. **That's expected.** Copy that tab's whole
+     web address, paste it back into Cloud Shell and press Enter. It says you're logged in.
+   - Download the login file (don't copy it from the terminal: the terminal breaks long lines and the copy won't work):
+     ```
+     cloudshell download ~/.clasprc.json
+     ```
+3. **Add two GitHub secrets:** repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLASPRC_JSON`: open the downloaded `.clasprc.json` in Notepad or TextEdit, select all, paste.
+   - `SCRIPT_ID`: in the Apps Script editor, **⚙️ Project Settings → IDs → Script ID → Copy**.
+4. **Clean up:** delete the downloaded file, and run `rm ~/.clasprc.json` in Cloud Shell.
+5. **Test:** **Actions → Deploy Apps Script → Run workflow**, then wait for the green tick.
+
+> 🔒 `.clasprc.json` is a login to the sheet owner's Google account that can change their Apps Script projects.
+> Keep it **only** in the GitHub secret: never in a file in this repo, a chat, an email or a document. GitHub hides
+> secret values, even from admins. To cut GitHub off (or if the file ever leaks), go to
+> myaccount.google.com/permissions and remove **clasp**. That cancels **every** clasp login for that account,
+> so then redo step 2 and replace the `CLASPRC_JSON` secret.
+
+### If the automatic deploy fails
+
+Open the failed run on the **Actions** tab and read the red error line.
+
+| Error says | Fix |
+|---|---|
+| "Add the CLASPRC_JSON and SCRIPT_ID secrets first" | One of the secrets is missing or misspelled (setup step 3). |
+| "isn't a whole .clasprc.json file" | The secret was cut off or line-broken. Paste it again from the downloaded file, not from the terminal. |
+| "User has not enabled the Apps Script API" | Setup step 1, then wait a few minutes and run it again. |
+| `invalid_grant`, "invalid credentials" or another login error | Google ended the login: a password change, someone removed clasp's access, the sheet changed owner, or months without use. Redo step 2 and replace `CLASPRC_JSON`. |
+| "Requested entity was not found" or a 404 | `SCRIPT_ID` is wrong, or the login belongs to an account that can't edit the script. |
+| "The live project has no file named Code.gs" | Someone renamed the file in the Apps Script editor. Rename it back to `Code`. |
+| "doesn't say the web app is open to Anyone" | Do one manual deploy (below) with **Who has access: Anyone**, then run the workflow again. |
+| Deployment not found | Someone clicked **New deployment**. Put the new ID in `DEPLOYMENT_ID` in the workflow file and in `SCRIPT_URL` in `script.js`. |
+
+### Deploying by hand (only if the GitHub Action isn't set up or is broken)
+
+Paste the whole of `apps-script/Code.gs` over the `Code.gs` in the Apps Script editor, then:
+
+1. **Save** (Ctrl/Cmd + S).
 2. **Deploy → Manage deployments**.
 3. Select the active deployment → ✏️ **Edit**.
 4. **Version: New version** → **Deploy**.
@@ -761,7 +864,10 @@ This is a public website about working with elementary school children. Please f
 | Archive & Purge menu missing | Reload the sheet; you need edit access. |
 | Archive & Purge missed some rows | Rows above row 6 on a school tab are never archived (they're headers). Make sure the tab has the 5 header rows. |
 | Session Archive says "Couldn't reach the inventory sheet", or Experiment Ideas says it couldn't load the archive | Same as the Leaders Hub: the script deployment is broken or wasn't updated with **New version**. Run the health check (section 9). |
-| A new month doesn't appear on the Session Archive | Archive & Purge wasn't run, or the session was named something without a month/date (it still shows, under that name). The site keeps a copy for up to an hour; reload after that. |
+| A new month doesn't appear on the Session Archive | Archive & Purge wasn't run, or the session was named something without a month/date (it still shows, under that name). Reload the page. |
+| I renamed something in the Archive tab but the website didn't change | Reload the page (moving between pages reuses a 10-minute copy). Check the name still has a month or date ([section 8](#renaming-or-fixing-an-archived-session)). |
+| A school's "Done at" date is wrong | Fix the date in that school's **📝 Feedback** row, or the session name ([section 8](#renaming-or-fixing-an-archived-session)). |
+| I changed `Code.gs` but the sheet didn't | Check the **Actions** tab for a red ✗ on **Deploy Apps Script** ([If the automatic deploy fails](#if-the-automatic-deploy-fails)). |
 | An archived experiment shows as its own new card instead of counting as an existing idea | Add the archive's spelling to that idea's `aka: [...]` in `ideas-data.js` (6.8). |
 | A school shows as a short tab name (e.g. `CV`) on the Session Archive | Add it to `SCHOOL_NAMES` in `archive-data.js`. |
 | Calendar is blank | Scroll down to it (it loads on scroll). If still blank, the calendar's sharing must be **public** in Google Calendar settings. |
@@ -783,6 +889,10 @@ For the outgoing lead, before graduating:
       long-term account (e.g. an advisor), then from that account: open **Extensions → Apps Script**, re-add the
       `FORM_PASSWORD` Script Property if missing, **Deploy → New deployment** (Web app, Execute as *Me*, Who has
       access *Anyone*), and put the new `/exec` URL into `SCRIPT_URL` in `script.js` (section 9). Run the health check.
+- [ ] **Automatic deploys:** the `CLASPRC_JSON` secret is a login of the **sheet owner's** Google account. When the
+      sheet changes owner, redo the [one-time setup](#automatic-deploys-from-github) from the new owner's account:
+      replace `CLASPRC_JSON` and `SCRIPT_ID` (and `DEPLOYMENT_ID` in the workflow file if a new deployment was made),
+      then remove **clasp** at myaccount.google.com/permissions on the old account. Run the workflow to check.
 - [ ] **Photos folder:** transfer ownership of the **Leaders Hub Photos** Drive folder along with the sheet. After moving
       the script to a new account, run `setupPhotoFolder` once from that account (section 9) and check the folder's sharing.
 - [ ] **Google Calendar:** make sure the next leaders can add events.
@@ -797,6 +907,7 @@ For incoming leaders, in your first week:
 - [ ] Get access to the repository, the sheet (edit), the calendar and Instagram.
 - [ ] Put the domain renewal (**before Sept 2, 2028**, Porkbun, via Mr. Kelcey Burris) on the club calendar with a reminder a few months early.
 - [ ] Make one tiny test edit (e.g. fix a typo) to learn the publish flow.
+- [ ] Check the latest **Deploy Apps Script** run on the **Actions** tab has a green tick, or run it by hand.
 - [ ] Submit a test request in the Leaders Hub, find it in the sheet, then delete it.
 - [ ] Read [Privacy and safety rules](#11-privacy-and-safety-rules).
 
